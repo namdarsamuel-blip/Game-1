@@ -52,3 +52,18 @@ h1{font-size:54px;line-height:1;font-weight:700;color:var(--gold);-webkit-text-s
 .card canvas{width:28px;height:28px}
 @media(min-height:760px){.cards{height:84px}.card{font-size:16px}.card canvas{width:36px;height:36px}.card b{font-size:18px}.two .card{font-size:20px}.two .card b{font-size:23px}}
 @media(max-height:680px){.line{height:42px}.end{gap:9px}.end h1{font-size:44px}.end .big{height:58px;font-size:26px}}
+h1{height:62px;line-height:62px}
+input{font:inherit;font-size:22px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:16px;height:54px;width:100%;min-width:0;padding:0 14px;text-align:center;outline:none;user-select:text;-webkit-user-select:text}
+input:focus{border-color:var(--gold)}
+.home{gap:9px}.home canvas{width:216px;height:100px}
+.home .big{height:62px;font-size:27px}.pick button{height:52px}
+.joinrow{display:grid;grid-template-columns:1fr 110px;gap:8px}.joinrow[hidden]{display:none}.joinrow button{font-size:22px}#code{text-transform:uppercase}#code::placeholder{text-transform:none}
+.msg{height:22px;line-height:22px;font-size:17px;color:var(--gold);white-space:nowrap}.or{font-size:17px}
+.bar em{font-style:normal}.bar button{height:34px;width:62px;font-size:17px;border-radius:11px;box-shadow:none;background:#e9e2ff}
+.lobby{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:0 10px;text-align:center}
+.code{height:66px;font-size:46px;font-weight:700;letter-spacing:.14em;text-indent:.14em;background:#160c33;color:#fff;box-shadow:none;border-color:#6a55b8}.code i{font-style:normal;color:var(--gold)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair:empty{display:none}.pair button,.out{height:50px;font-size:19px}.out{background:#e9e2ff}
+.pair button:disabled,.big.wait{background:#9a91bd}.big.wait{font-size:24px}.white{background:#fff}
+.line.open{background:none;border:2px dashed #5c479f;color:#a99bd6}
+.lobby .line{height:44px}
+@media(max-height:680px){.home canvas,.home .tag{display:none}.lobby{gap:6px}.lobby .line{height:36px;font-size:19px}.lobby .list{gap:4px}.code{height:56px;font-size:40px}.pair button,.out{height:44px}.big{height:56px}}

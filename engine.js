@@ -10,13 +10,13 @@ export const TOWERS = {
   boomer: { name: 'Boomer', cost: 110, dmg: 11, rate: 0.9, range: 1.9, splash: 0.9 },
   frosty: { name: 'Frosty', cost: 80, dmg: 3, rate: 1.2, range: 1.8, splash: 0.8, slow: 0.5 },
   zapper: { name: 'Zapper', cost: 170, dmg: 52, rate: 0.55, range: 3.4 },
-  goldie: { name: 'Goldie', cost: 100, pay: 8 },
+  goldie: { name: 'Goldie', cost: 100, pay: 7 },
 };
 export const MONSTERS = {
-  goo: { name: 'Goo', cost: 30, inc: 2, pack: 4, hp: 20, spd: 0.9, hurt: 1, from: 0 },
-  runner: { name: 'Runner', cost: 50, inc: 3, pack: 3, hp: 26, spd: 1.7, hurt: 1, from: 30 },
-  brute: { name: 'Brute', cost: 120, inc: 8, pack: 1, hp: 170, spd: 0.65, hurt: 3, from: 75 },
-  boss: { name: 'Boss', cost: 350, inc: 24, pack: 1, hp: 750, spd: 0.5, hurt: 8, from: 150 },
+  goo: { name: 'Goo', cost: 30, inc: 3, pack: 4, hp: 20, spd: 0.9, hurt: 1, from: 0 },
+  runner: { name: 'Runner', cost: 50, inc: 5, pack: 3, hp: 26, spd: 1.7, hurt: 1, from: 30 },
+  brute: { name: 'Brute', cost: 120, inc: 13, pack: 1, hp: 170, spd: 0.65, hurt: 3, from: 75 },
+  boss: { name: 'Boss', cost: 350, inc: 38, pack: 1, hp: 750, spd: 0.5, hurt: 8, from: 150 },
   jam: { name: 'Jam', cost: 90, inc: 0, from: 45 },
 };
 export const TWISTS = [
@@ -96,7 +96,7 @@ export class Board {
       m.d += MONSTERS[m.k].spd * (this.tw.spd || 1) * (m.cold > t ? 0.5 : 1) * DT; m.p = this.pos(m.d);
       if (m.d >= this.len) {
         m.gone = true; const h = MONSTERS[m.k].hurt; this.lives = Math.max(0, this.lives - h); this.fx.push({ k: 'ouch', t });
-        if (m.src >= 0) this.evs.push({ to: m.src, k: 'loot', n: h * 8 });
+        if (m.src >= 0) this.evs.push({ to: m.src, k: 'loot', n: h * 12 });
         if (!this.lives) { this.dead = true; this.mons = []; this.queue = []; return; }
       }
     }
@@ -116,7 +116,7 @@ export class Board {
     });
     if (this.fx.length > 80) this.fx.splice(0, this.fx.length - 80);
   }
-  payday() { return Math.round((this.inc + this.towers.reduce((s, w) => s + (w.k === 'goldie' ? TOWERS.goldie.pay * [1, 2.2, 5][w.l] : 0), 0)) * (this.tw.pay || 1)); }
+  payday() { return Math.round((this.inc + this.towers.reduce((s, w) => s + (w.k === 'goldie' ? TOWERS.goldie.pay * [1, 2.1, 4.4][w.l] : 0), 0)) * (this.tw.pay || 1)); }
   // small copy for the other phones
   snap() { return { l: this.lives, g: Math.floor(this.gold), i: this.inc, k: this.kills, w: this.towers.map(w => [w.k, w.c, w.r, w.l]) }; }
   // full copy so a refresh picks up exactly where it was

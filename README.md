@@ -9,8 +9,9 @@ Live at https://sam-game-1.vercel.app (every push to `main` deploys). Plain HTML
 | `engine.js` | All rules, prices, maps, twists and the bots |
 | `art.js` | All drawings, made in code |
 | `app.js` | Screens, taps and the game loop |
-| `config.js` | Supabase address and publishable key, for online play (not used yet) |
+| `net.js` | Calls to the server |
+| `config.js` | Supabase address and publishable key, for online play |
 
-Playing against bots works now. Online rooms are next.
+Rooms hold 2 to 6 players with an invite link. The tables and functions (all named `tw_`) live in the Supabase project.
 
 Run locally with `python3 -m http.server 8000`. This repo is public: never commit a secret or `service_role` key.
