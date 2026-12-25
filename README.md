@@ -1,15 +1,16 @@
-# Game 1
+# Tower Wars
 
-New game project. The game itself is not chosen yet.
+A phone tower defense battle. Build towers, send monsters at your friends, last castle standing wins.
 
-Plain HTML, CSS and JavaScript with no build step, backed by Supabase.
+Live at https://sam-game-1.vercel.app (every push to `main` deploys). Plain HTML, CSS and JavaScript, no build step.
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The game; just a red screen for now |
-| `config.js` | Supabase address and publishable key, not used by the page yet |
-| `supabase/migrations/` | Database changes, in order |
+| `engine.js` | All rules, prices, maps, twists and the bots |
+| `art.js` | All drawings, made in code |
+| `app.js` | Screens, taps and the game loop |
+| `config.js` | Supabase address and publishable key, for online play (not used yet) |
 
-Run it locally with `python3 -m http.server 8000`, then open http://localhost:8000
+Playing against bots works now. Online rooms are next.
 
-This repo is public. Never commit a secret or `service_role` key, and turn on row level security for every table.
+Run locally with `python3 -m http.server 8000`. This repo is public: never commit a secret or `service_role` key.

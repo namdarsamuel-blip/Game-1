@@ -1,0 +1,54 @@
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}
+:root{--ink:#22143f;--bg:#2b1b5e;--gold:#ffd23f;--green:#3ecf5a;--red:#ff5a4f;--blue:#35b6ff;--safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+body{position:fixed;inset:0;color:#fff;font:600 18px/1.2 Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:var(--ink);border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:inset 0 -5px 0 rgba(34,20,63,.18);cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+#app{height:100dvh;max-width:600px;margin:0 auto;padding:calc(var(--safeT) + 8px) 8px calc(var(--safeB) + 8px);display:flex;flex-direction:column;gap:6px}
+
+.home{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 10px;text-align:center}
+.home canvas{align-self:center;width:260px;height:120px}
+h1{font-size:54px;line-height:1;font-weight:700;color:var(--gold);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+.tag{font-size:20px;text-wrap:balance}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick button{height:62px;font-size:20px}
+.pick button.on{background:var(--gold)}
+.big{height:70px;font-size:30px;font-weight:700;background:var(--green);width:100%}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rec div{background:#3d2a7d;border-radius:14px;padding:8px 4px;font-size:16px}
+.rec b{display:block;font-size:30px;line-height:1.05;color:var(--gold)}
+
+.foes{display:flex;gap:5px;height:52px;flex:none}
+.foe{flex:1 1 0;min-width:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#e9e2ff;border-radius:13px;font-size:15px;line-height:1.1;white-space:nowrap}
+.foe b{font-size:18px;line-height:1.1}
+.foe.on{background:var(--gold)}
+.foe.out{background:#7d73a6;color:#2b1b5e;box-shadow:none}
+.bar{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;align-items:center;height:34px;flex:none;font-size:23px;font-weight:700;padding:0 6px}
+.bar span{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.bar svg{width:22px;height:22px;flex:none}
+.bar small{font-size:16px;font-weight:600}
+.news{height:24px;flex:none;text-align:center;font-size:18px;white-space:nowrap;overflow:hidden;color:var(--gold)}
+.field{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.field canvas{border-radius:14px;touch-action:none}
+.lab{flex:none;height:20px;font-size:16px;line-height:20px;text-align:center;white-space:nowrap}
+.cards{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;height:68px}
+.cards.two{grid-template-columns:repeat(3,1fr)}
+.card{min-width:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:15px;line-height:1.05;white-space:nowrap}
+.card canvas{width:30px;height:30px;margin-top:-1px}
+.card b{font-size:16px;font-weight:700}
+.build .card{background:#c9f5b8}
+.attack .card{background:#ffd0c4}
+.build .card.on{background:var(--gold)}
+.card.poor{background:#9a91bd!important}
+.two .card{font-size:18px}.two .card b{font-size:20px}
+
+.end{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 10px;text-align:center}
+.list{display:flex;flex-direction:column;gap:6px}
+.line{display:grid;grid-template-columns:44px 1fr auto;align-items:center;height:50px;padding:0 14px;border-radius:14px;background:#3d2a7d;font-size:22px;text-align:left}
+.line.me{background:var(--gold);color:var(--ink)}
+.line span:last-child{font-size:18px}
+.card{box-shadow:inset 0 -3px 0 rgba(34,20,63,.18);padding-bottom:3px}
+.card canvas{width:28px;height:28px}
+@media(min-height:760px){.cards{height:84px}.card{font-size:16px}.card canvas{width:36px;height:36px}.card b{font-size:18px}.two .card{font-size:20px}.two .card b{font-size:23px}}
+@media(max-height:680px){.line{height:42px}.end{gap:9px}.end h1{font-size:44px}.end .big{height:58px;font-size:26px}}
