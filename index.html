@@ -17,6 +17,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script type="module" src="app.js"></script>
+<script>function oops(){document.getElementById('app').innerHTML='<div class="home"><h1>Tower Wars</h1><p class="tag">The game did not finish loading.</p><button class="big" onclick="location.reload()">Reload</button></div>'}</script>
+<script type="module" src="app.js" onerror="oops()"></script>
 </body>
 </html>

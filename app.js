@@ -74,7 +74,7 @@ async function sync() {
     if (j.err) { mem.set('room', ''); history.replaceState(null, '', '/'); return home('That room is closed'); }
     if (R.pend === sent) R.pend = null;
     const fresh = R.last < 0; R.last = j.last; apply(j, fresh);
-  } catch { if (R === room && ++R.fails === 2) { if (G) say('Bad connection, still trying', 2); else if ($('#msg')) msg('Bad connection, still trying'); } }
+  } catch { if (R === room && ++R.fails > 1 && !G && $('#msg')) { R.note = performance.now() + 2500; msg('Bad connection, still trying'); } }
   finally { inflight = false; nextSync = performance.now() + (G ? 800 : 1100); }
 }
 function apply(j, fresh) {
@@ -108,9 +108,9 @@ function begin(j) {
   else if (s && s.code === R.code && s.game === j.game && s.board) b.load(s.board);
   else if (mine.st) b.fromSnap(mine.st, tickNow(j));
   if (!(s && s.code === R.code && s.game === j.game)) { R.out = []; R.pend = null; }
-  start({ online: true, game: j.game, at: j.start, slot: j.me, P: j.players, B: { [j.me]: b }, ai: {} });
+  start({ online: true, game: j.game, at: j.start, slot: j.me, P: j.players, B: { [j.me]: b }, ai: {}, late: mine.out === 0 });
   for (const p of j.players) if (p.slot !== j.me) G.B[p.slot] = { dead: p.out !== null, lives: p.st ? p.st.l : b.tw.lives || 20 };
-  R.view = 'play'; if (b.dead) say(mine.out ? 'You are out. Haunt your friends!' : 'You joined late. You play next game', 5);
+  R.view = 'play'; if (b.dead) say(mine.out ? 'You are out. Haunt your friends!' : 'This game already started', 5);
 }
 
 /* ---------- room screen ---------- */
@@ -181,7 +181,7 @@ function hud() {
     const w = G.sel, up = b.upCost(w), e = $('[data-a=up]'); put($('#lab1'), TOWERS[w.k].name + ' level ' + (w.l + 1));
     put(e.querySelector('span'), up ? 'Upgrade' : 'Top level'); put(e.querySelector('b'), up || 'Max'); e.classList.toggle('poor', !up || b.gold < up); put($('[data-a=sell] b'), '+' + b.sellFor(w));
   } else {
-    put($('#lab1'), wait > 0 ? 'Starting in ' + wait + '. Get your towers down!' : ghost ? 'Your castle fell. Now haunt them!' : G.tool ? 'Now tap a white square to build it' : 'Build: pick a tower, then tap the map');
+    put($('#lab1'), wait > 0 ? 'Starting in ' + wait + '. Get your towers down!' : ghost ? G.late ? 'You play next game. For now, haunt them!' : 'Your castle fell. Now haunt them!' : G.tool ? 'Now tap a white square to build it' : 'Build: pick a tower, then tap the map');
     $$('[data-tool]').forEach(e => { const k = e.dataset.tool, c = b.cost(k); put(e.querySelector('b'), c); e.classList.toggle('poor', b.dead || b.gold < c); e.classList.toggle('on', G.tool === k); });
   }
   $$('[data-send]').forEach(e => {
@@ -238,7 +238,8 @@ function loop(now) {
   G.paint.draw(G.sel, !!G.tool);
   if (now - (G.hudAt || 0) > 90) {
     G.hudAt = now; hud();
-    if (!G.said || now > G.said) { const m = G.news.shift(); put($('#news'), m ? m.t : ''); G.said = m ? now + m.s * 1000 : 0; }
+    if (R && R.fails > 1) { put($('#news'), 'Bad connection, still trying'); G.said = now; }
+    else if (!G.said || now > G.said) { const m = G.news.shift(); put($('#news'), m ? m.t : ''); G.said = m ? now + m.s * 1000 : 0; }
   }
 }
 app.addEventListener('pointerdown', e => {

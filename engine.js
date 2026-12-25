@@ -13,11 +13,11 @@ export const TOWERS = {
   goldie: { name: 'Goldie', cost: 100, pay: 7 },
 };
 export const MONSTERS = {
-  goo: { name: 'Goo', cost: 30, inc: 3, pack: 4, hp: 20, spd: 0.9, hurt: 1, from: 0 },
-  runner: { name: 'Runner', cost: 50, inc: 5, pack: 3, hp: 26, spd: 1.7, hurt: 1, from: 30 },
-  brute: { name: 'Brute', cost: 120, inc: 13, pack: 1, hp: 170, spd: 0.65, hurt: 3, from: 75 },
-  boss: { name: 'Boss', cost: 350, inc: 38, pack: 1, hp: 750, spd: 0.5, hurt: 8, from: 150 },
-  jam: { name: 'Jam', cost: 90, inc: 0, from: 45 },
+  goo: { name: 'Goo', cost: 30, inc: 4, pack: 4, hp: 20, spd: 0.9, hurt: 1, from: 0 },
+  runner: { name: 'Runner', cost: 50, inc: 6, pack: 3, hp: 26, spd: 1.7, hurt: 1, from: 15 },
+  brute: { name: 'Brute', cost: 120, inc: 15, pack: 1, hp: 170, spd: 0.65, hurt: 3, from: 30 },
+  boss: { name: 'Boss', cost: 350, inc: 44, pack: 1, hp: 750, spd: 0.5, hurt: 8, from: 100 },
+  jam: { name: 'Jam', cost: 90, inc: 0, from: 30 },
 };
 export const TWISTS = [
   { name: 'Gold Rush', text: 'Payday is 50% bigger', pay: 1.5 },
@@ -30,7 +30,7 @@ export const TWISTS = [
 const LV = [1, 2.1, 4.4], UP = [1.1, 2.4], JAM = 4;
 
 export function setup(seed) { return { map: seed % MAPS.length, twist: Math.floor(seed / 7) % TWISTS.length }; }
-export const hard = t => Math.exp(t / 125) * (t > 360 ? Math.exp((t - 360) / 70) : 1);
+export const hard = t => 1.4 * Math.exp(t / 140) * (t > 360 ? Math.exp((t - 360) / 70) : 1);
 
 export class Board {
   constructor(seed) {
@@ -41,7 +41,7 @@ export class Board {
       this.seg.push({ a, b, dx: Math.sign(c - a), dy: Math.sign(d - b), n, at: this.len }); this.len += n;
       for (let k = 0; k <= n; k++) this.road.add((a + Math.sign(c - a) * k) + ',' + (b + Math.sign(d - b) * k));
     }
-    this.tick = 0; this.lives = this.tw.lives || 20; this.gold = 220; this.inc = 40; this.wave = 0;
+    this.tick = 0; this.lives = this.tw.lives || 20; this.gold = 200; this.inc = 40; this.wave = 0;
     this.towers = []; this.mons = []; this.queue = []; this.jam = 0; this.evs = []; this.fx = []; this.news = []; this.uid = 1; this.dead = false; this.kills = 0;
   }
   get t() { return this.tick * DT; }
