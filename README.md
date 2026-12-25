@@ -6,10 +6,8 @@ Plain HTML, CSS and JavaScript with no build step, backed by Supabase.
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The page |
-| `style.css` | The look |
-| `app.js` | The code; for now it only checks the database connection |
-| `config.js` | Supabase address and publishable key |
+| `index.html` | The game; just a red screen for now |
+| `config.js` | Supabase address and publishable key, not used by the page yet |
 | `supabase/migrations/` | Database changes, in order |
 
 Run it locally with `python3 -m http.server 8000`, then open http://localhost:8000
