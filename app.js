@@ -77,7 +77,8 @@ async function enter(kind) {
   if (kind === 'join' && code.length !== 5) return msg('Room codes have 5 letters and numbers');
   busy = true; msg(kind === 'join' ? 'Joining the room' : 'Making your room');
   try {
-    const j = await rpc(kind, kind === 'join' ? { p_code: code, p_secret: SID, p_name: name } : { p_secret: SID, p_name: name }); busy = false;
+    let j; for (let i = 0; ; i++) try { j = await rpc(kind, kind === 'join' ? { p_code: code, p_secret: SID, p_name: name } : { p_secret: SID, p_name: name }); break; } catch (e) { if (kind !== 'join' || i > 2) throw e; await new Promise(r => setTimeout(r, 900)); } // a shaky connection gets a few more tries
+    busy = false;
     if (j.err) { if (j.err === 'none') { history.replaceState(null, '', '/'); home('That room is closed'); } else msg({ name: 'Someone there has that name, pick another', full: 'That room is full' }[j.err] || 'That did not work, try again'); return; }
     openRoom(j.code);
   } catch { busy = false; msg('No connection, try again'); }
@@ -152,11 +153,12 @@ function lobby(j) {
   if (R.view !== 'lobby') {
     R.view = 'lobby';
     app.innerHTML = `<div class="lobby"><div class="box"><button class="code" data-c="code">${codeHTML(R.code)}</button><p class="or">Tap the code to copy it</p>
-      <div class="pair"><button class="green" data-c="wa">WhatsApp invite</button><button class="blue" data-c="link">Copy link</button></div>
+      <div class="pair three"><button class="green" data-c="wa">WhatsApp</button><button class="gold" data-c="qr">QR code</button><button class="blue" data-c="link">Copy link</button></div>
       <div class="list" id="who"></div><div class="pair" id="bots"></div><p class="msg" id="msg"></p><button class="big green" data-a="start" id="go"></button><div class="pair"><button class="blue" data-a="kit">My 6 towers</button><button class="grey" data-a="leave">Leave room</button></div></div></div>`;
   }
   const row = Array.from({ length: 6 }, (_, i) => { const p = j.players[i]; return p ? `<div class="line${p.slot === j.me ? ' me' : ''}"><b>${i + 1}</b><span>${esc(p.name)}</span><span>${p.wins ? p.wins + (p.wins > 1 ? ' wins' : ' win') : p.slot === j.host ? 'Host' : p.bot ? 'Bot' : p.away ? 'Away' : 'Ready'}</span></div>` : '<div class="line open"><b></b><span>Open spot</span><span></span></div>'; }).join('');
-  const w = $('#who'); if (w._h !== row) w.innerHTML = w._h = row;
+  if (R.seen && j.players.length > R.seen) R.qr = ''; R.seen = j.players.length; // someone got in: back to the player list
+  const w = $('#who'), show = R.qr || row; if (w._h !== show) w.innerHTML = w._h = show; put($('[data-c=qr]'), R.qr ? 'Players' : 'QR code');
   const bh = host ? `<button class="gold" data-a="addbot"${full ? ' disabled' : ''}>Add a bot</button><button class="gold" data-a="nobot"${bots ? '' : ' disabled'}>Remove a bot</button>` : '', be = $('#bots'); if (be._h !== bh) be.innerHTML = be._h = bh;
   const go = $('#go'), ok = j.players.length > 1; go.disabled = !host || !ok; go.classList.toggle('wait', !host || !ok);
   put(go, host ? ok ? 'Start game' : 'Waiting for friends' : 'Waiting for ' + (j.players.find(p => p.slot === j.host) || { name: 'host' }).name);
@@ -408,9 +410,12 @@ function keep() { if (G && G.online && R && !G.me.dead) mem.set('save', { code: 
 addEventListener('pointermove', e => { if (!G || !G.drag || e.pointerId !== G.drag.id) return; const d = G.drag; if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) return; d.moved = true; aimAt(e); });
 addEventListener('pointerup', e => { if (!G || !G.drag || e.pointerId !== G.drag.id) return; const d = G.drag; if (d.moved || d.tap) { const hadTap = d.tap && !d.moved; if (hadTap) d.moved = false; place(); } else { G.drag = null; if (d.same) G.tool = null; } hud(); keep(); });
 addEventListener('pointercancel', () => { if (G) G.drag = null; });
+// a friend points their camera at this and lands in the room
+async function qrCode(link) { const { default: make } = await import('./qr.js'), q = make(0, 'M'); q.addData(link); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`; return `<div class="qr"><svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="QR code to join this room"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#10152e" shape-rendering="crispEdges"/></svg></div>`; }
 // copy and share only work on a full tap
-app.addEventListener('click', e => {
+app.addEventListener('click', async e => {
   const el = e.target.closest('[data-c]'); if (!el || !R) return; const link = location.origin + '/?r=' + R.code;
+  if (el.dataset.c === 'qr') { sfx('tick'); const r = R; if (r.qr) r.qr = ''; else try { r.qr = await qrCode(link); } catch { return note('The QR code did not load. Try again'); } if (R === r && r.r && $('.lobby')) lobby(r.r); return; }
   if (el.dataset.c === 'code') copy(R.code, 'Code'); else if (el.dataset.c === 'link') copy(link, 'Link');
   else { const u = 'https://wa.me/?text=' + encodeURIComponent('Tower Wars! Tap to join my room:\n' + link); if (!window.open(u, '_blank')) location.href = u; }
 });

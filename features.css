@@ -98,3 +98,6 @@
 .hint.hot{color:#ffee6b}
 .battle #pows{overflow:hidden}
 #sends .card.send u.nil{color:#d5dbef}
+.pair.three{grid-template-columns:repeat(3,1fr)}.pair.three button{padding:0 2px;font-size:19px;white-space:nowrap}
+.qr{height:calc(42px*6 + 5px*5);display:flex;align-items:center;justify-content:center}.qr svg{height:100%;aspect-ratio:1;border-radius:14px}
+@media(max-height:640px){.qr{height:calc(35px*6 + 4px*5)}.pair.three button{font-size:17px}}
