@@ -1,0 +1,11 @@
+/* map screen, stars, speed button, results */
+.row.fast{grid-template-columns:.95fr 1.6fr 50px}#speed{font-size:20px;padding:0}
+.star{width:22px;height:22px;flex:none}.star path{fill:rgba(12,18,44,.5);stroke:rgba(12,18,44,.75);stroke-width:1.6;stroke-linejoin:round}.star.on path{fill:#ffe14a;stroke:#8a4d00}
+.places button{height:58px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px!important;padding:0 2px}.places small{font-size:14px;line-height:1}
+.lvl{height:54px;display:grid;grid-template-columns:1fr auto 84px;align-items:center;gap:10px;padding:0 12px;text-align:left;font-size:24px}.lvl small{font-size:16px}.lvl i{display:flex;justify-content:flex-end;gap:3px}
+.bigstars{display:flex;justify-content:center;gap:8px}.bigstars .star{width:56px;height:56px}.bigstars .star:nth-child(2){width:68px;height:68px;margin-top:-8px}
+.mvp{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.1);border-radius:14px;padding:5px 10px;font-size:18px;text-align:left}.mvp img{width:52px;height:52px}
+.home.maps h1{font-size:46px}
+@media(max-height:600px){.lvl{height:46px}.places button{height:50px!important}.bigstars .star{width:42px;height:42px}.bigstars .star:nth-child(2){width:52px;height:52px}}
+.row.fast #bonus{flex-direction:column;gap:0;font-size:17px;line-height:1.08}.row.fast #bonus b{font-size:16px}.row.fast{height:44px}
+.card i{opacity:.68}

@@ -87,3 +87,40 @@ input::placeholder{color:#7b84a0}input:focus{border-color:#ffd23f}
 @media(max-width:380px){#bonus{font-size:18px;gap:7px}}
 @media(max-height:600px){.cards{--h:58px}}
 #top.solo .news{font-size:15px}
+
+/* ---- premium finish: navy enamel panels, gold trim, enamel buttons ---- */
+:root{--ink:#10152e;--gold:#ffc83d;--gold2:#a8650c;--navy:#26346f;--navy2:#141c44}
+body{letter-spacing:.005em}
+button,.foe,.foe.me{background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.07) 48%,rgba(255,255,255,0) 49%),linear-gradient(var(--a),var(--b));box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.26),0 3px 0 rgba(6,9,26,.55);text-shadow:0 2px 0 rgba(8,10,30,.6),0 0 3px rgba(8,10,30,.35)}
+.foe.me{--a:#58b6ff;--b:#1d73e0}
+button{transition:transform .07s,box-shadow .07s}
+button:active:not(:disabled){transform:translateY(3px);filter:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.26),0 0 0 rgba(6,9,26,.55)}
+.green{--a:#6fdc3c;--b:#1f9a1d}.blue{--a:#4eb2ff;--b:#1562d8}.gold{--a:#ffc93a;--b:#e07d08}.red{--a:#ff6f5e;--b:#cc2230}.grey{--a:#7488b8;--b:#46578a}
+.box,#tray{background:radial-gradient(120% 90% at 50% 0,rgba(58,80,164,.97),rgba(30,42,96,.97) 60%,rgba(18,26,64,.98));border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px rgba(120,68,8,.65),inset 0 8px 14px rgba(150,180,255,.16),0 8px 20px rgba(6,10,30,.4)}
+.box{border-radius:22px;padding:15px}#tray{border-radius:20px;padding:8px}
+.home h1{position:relative;filter:drop-shadow(0 4px 0 #0b1026) drop-shadow(0 8px 8px rgba(5,10,30,.4))}
+.home:not(.maps) h1::after{content:"Tower Wars";position:absolute;inset:0;-webkit-text-stroke:0;background:linear-gradient(#fff7c4 14%,#ffd84a 45%,#ff9d1c 56%,#ffc437 84%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.end h1{color:var(--gold);text-shadow:0 4px 0 #0b1026}
+.tag{text-shadow:0 2px 0 rgba(8,10,30,.6)}
+.big{border-radius:16px;font-size:29px}
+input{background:linear-gradient(#dfe6f7,#fff 30%);box-shadow:inset 0 3px 0 rgba(20,28,68,.18),0 2px 0 rgba(255,255,255,.12)}input::placeholder{color:#5d678a}
+.msg{text-shadow:0 2px 0 rgba(8,10,30,.6)}.rec,.or{color:#dbe4ff}
+.line{background:linear-gradient(#3f55a6,#2f418a);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 rgba(6,9,26,.4)}.line.me{background:linear-gradient(#ffe07a,#ffb524)}.line.open{box-shadow:none;border-color:#6a80c8;color:#b9c6ee}
+.stats div{background:linear-gradient(#0f1738,#1a2454);box-shadow:inset 0 2px 5px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.16)}
+.code{background:#0d1430;box-shadow:inset 0 3px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.16);border-color:var(--gold)}
+.pill,button.pill,#top.solo .foe{background:linear-gradient(#34468f,#1a2454);border:0;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3.5px rgba(255,200,61,.75),0 3px 0 rgba(6,9,26,.4);text-shadow:0 2px 0 rgba(8,10,30,.6)}
+#coach{background:linear-gradient(#fffdf4,#ffeec2);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold),0 5px 0 rgba(6,9,26,.35)}
+.gold-pill{background:linear-gradient(#0b1130,#18214e);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,200,61,.55),0 1px 0 rgba(255,255,255,.16);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.hint{text-shadow:0 2px 0 rgba(8,10,30,.6)}
+/* tower cards: one frame colour per role. Orange hits, violet is magic, teal helps */
+.card{--a:#ffcf8a;--b:#d9672a;background:radial-gradient(75% 60% at 50% 34%,rgba(255,255,255,.75),rgba(255,255,255,0)),linear-gradient(var(--a),var(--b));box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 3px 0 rgba(6,9,26,.55);border-radius:12px}
+.card[data-tool=frosty],.card[data-tool=zapper],.card[data-tool=laser],.card[data-tool=poison]{--a:#d9b8ff;--b:#6d3fd0}
+.card[data-tool=scout],.card[data-tool=fan],.card[data-tool=banner],.card[data-tool=goldie]{--a:#a8f0dc;--b:#1a8f97}
+.card img{filter:drop-shadow(0 2px 1px rgba(10,14,40,.45))}
+.card b{background:linear-gradient(#1c2550,#0d1330);box-shadow:0 -1.5px 0 var(--ink)}
+.card.on{border-color:#ffe14a;box-shadow:0 0 0 2px #ffe14a,0 3px 0 rgba(6,9,26,.55)}.card.poor img{filter:saturate(.45) brightness(.85)}
+.up{--a:#5fce34;--b:#1a861b;border-radius:14px}.up b,.act b{text-shadow:0 1px 0 rgba(8,10,30,.7)}
+.up.max{--a:#a674ff;--b:#5b22c4}.up.poor{--a:#7180ab;--b:#434f7c}.up.lock{--a:#4e5a86;--b:#333d66;color:#e2e8fa}.up.own{--a:#2c86ea;--b:#154a9c}
+.card span{z-index:1;bottom:18px}.card i{z-index:2}
+.end .box{animation:rise .32s cubic-bezier(.2,1.4,.4,1) both}@keyframes rise{from{transform:translateY(26px) scale(.94);opacity:0}}
+@media(max-height:640px){.box{padding:12px}}

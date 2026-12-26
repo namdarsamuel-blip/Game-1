@@ -1,6 +1,6 @@
-import { Board, Bot, TOWERS, stats, LEVELS, COLS, ROWS, DT, NEWS } from './engine.js';
+import { Board, Bot, TOWERS, stats, LEVELS, COLS, ROWS, DT, NEWS, PLACES } from './engine.js';
 import { World } from './world.js';
-import { play as sfx, wake, setSound } from './sound.js';
+import { play as sfx, wake, setSound, setMood } from './sound.js';
 import { rpc, serverNow } from './net.js';
 
 const app = document.getElementById('app'), $ = s => app.querySelector(s), $$ = s => [...app.querySelectorAll(s)];
@@ -20,22 +20,35 @@ let W = null, IC = {}, demo = null;   // 3D world, card pictures, the battle beh
 
 /* ---------- home ---------- */
 function home(msg = '') {
-  G = null; R = null; busy = false; backdrop();
+  G = null; R = null; busy = false; backdrop(); setMood(0);
   const inv = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5), rec = mem.get('rec', { wins: 0, games: 0, best: 0 });
   const invited = inv.length === 5, snd = mem.get('sound', true);
   app.innerHTML = `<div class="home"><h1>Tower Wars</h1><p class="tag">Build towers. Pop every balloon.</p><div class="grow"></div>
     <div class="box"><input id="name" maxlength="8" placeholder="Your name" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(mem.get('name', ''))}">
     ${invited ? `<button class="big green" data-a="join">Join room ${inv}</button>` : '<button class="big green" data-a="create">Play with friends</button>'}
     <div class="joinrow"${invited ? ' hidden' : ''}><input id="code" maxlength="5" placeholder="Room code" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" value="${inv}"><button class="blue" data-a="join">Join</button></div>
-    <p class="msg" id="msg">${esc(msg || 'Or play solo')}</p>
-    <div class="pick">${Object.entries(LEVELS).map(([k, v], i) => `<button class="${['green', 'gold', 'red'][i]}" data-n="${k}">${v.name}</button>`).join('')}</div>
+    <p class="msg" id="msg">${esc(msg || '2 to 6 players, or go solo')}</p>
+    <button class="big gold" data-a="solo">Play solo</button>
     <div class="pick two"><button class="grey" data-a="learn">How to play</button><button class="grey" data-a="sound">Sound ${snd ? 'on' : 'off'}</button></div>
-    <p class="rec">${rec.wins} ${rec.wins === 1 ? 'win' : 'wins'} in ${rec.games} ${rec.games === 1 ? 'game' : 'games'}. Best round: ${rec.round || 0}</p></div></div>`;
+    <p class="rec">${starCount()} of 27 stars. Best round: ${rec.round || 0}</p></div></div>`;
 }
 // bots play a quiet game behind the menus
-function backdrop() {
-  if (demo) return; const b = new Board(8 + 3 * Math.floor(Math.random() * 40) * 7 + Math.floor(Math.random() * 3)); demo = { b, bot: new Bot(b, 0.7), acc: 0 }; b.gold = 900; W.setBoard(b);
+function backdrop(map) {
+  if (demo && (map === undefined || demo.b.mapId === map)) return; const b = new Board(seedFor(map ?? Math.floor(Math.random() * 3))); demo = { b, bot: new Bot(b, 0.7), acc: 0 }; b.gold = 900; W.setBoard(b);
   for (let i = 0; i < 20 * 45; i++) { b.step(); demo.bot.think(); } b.fx = []; W.key = '';
+}
+// a random game on the map you picked
+const seedFor = m => { let s; do s = Math.floor(Math.random() * 1e9); while (s % 3 !== m); return s; };
+
+/* ---------- pick a map and a level, earn up to 3 stars on each ---------- */
+const STAR = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>`;
+const stars = (m, l) => (mem.get('stars', {}) || {})[m + l] || 0, starCount = () => Object.values(mem.get('stars', {}) || {}).reduce((a, b) => a + b, 0);
+function maps() {
+  const m = mem.get('map', 0); backdrop(m);
+  app.innerHTML = `<div class="home maps"><h1>Pick a map</h1><p class="tag">Keep more hearts, earn more stars</p><div class="grow"></div><div class="box">
+    <div class="pick places">${PLACES.map((p, i) => `<button class="${i === m ? 'gold' : 'blue'}" data-map="${i}"><span>${p}</span><small>${Object.keys(LEVELS).reduce((a, l) => a + stars(i, l), 0)} of 9 stars</small></button>`).join('')}</div>
+    ${Object.entries(LEVELS).map(([k, v], i) => `<button class="lvl ${['green', 'gold', 'red'][i]}" data-n="${k}"><span>${v.name}</span><small>${v.goal} rounds</small><i>${[1, 2, 3].map(n => STAR(stars(m, k) >= n)).join('')}</i></button>`).join('')}
+    <button class="out grey" data-a="home">Back</button></div></div>`;
 }
 const msg = t => put($('#msg'), t);
 function myName() {
@@ -145,16 +158,16 @@ async function copy(t, what) {
 /* ---------- match ---------- */
 function solo(level, learn) {
   learn = learn || !mem.get('learned', false); if (learn) level = 'easy';
-  const b = new Board(learn ? 174 : Math.floor(Math.random() * 1e9), level); b.solo = true;
+  const b = new Board(learn ? 174 : seedFor(mem.get('map', 0)), level); b.solo = true;
   start({ online: false, level, slot: 0, P: [{ slot: 0, name: 'You' }], B: { 0: b }, ai: {}, learn: learn ? 1 : 0 });
 }
 function start(o) {
   demo = null; if (document.activeElement) document.activeElement.blur();
-  G = { ...o, me: o.B[o.slot], out: [], tool: null, sel: null, news: [], last: performance.now(), acc: 0, over: 0, quit: 0 };
+  G = { ...o, me: o.B[o.slot], out: [], tool: null, sel: null, news: [], last: performance.now(), acc: 0, over: 0, quit: 0, speed: o.online || o.learn ? 1 : mem.get('speed', 1) }; setMood(1);
   app.innerHTML = `<div id="top"${o.online ? '' : ' class="solo"'}><div class="foes"><div class="foe me"><span>You</span><b>${HEART}<em id="lv"></em></b></div><div id="foes"></div></div>
       <div class="pills"><div class="pill" id="round"></div><div class="news" id="news"></div><button class="pill" data-a="quit" id="quit">Quit</button></div><div id="coach" hidden></div></div>
     <div id="field"></div>
-    <div id="tray"><div class="row"><div class="gold-pill">${COIN}<em id="gd"></em></div><button class="red" data-a="bonus" id="bonus"><span>Bonus wave</span><b></b></button></div>
+    <div id="tray"><div class="row${o.online ? '' : ' fast'}"><div class="gold-pill">${COIN}<em id="gd"></em></div><button class="red" data-a="bonus" id="bonus"><span>Bonus wave</span><b></b></button>${o.online ? '' : `<button class="blue" data-a="speed" id="speed">${G.speed}x</button>`}</div>
       <div class="hint" id="hint"></div><div class="cards" id="cards"></div></div><div id="hand" hidden>${HAND}</div>`;
   W.setBoard(G.me); drawFoes(); drawCards(); fit();
   if (!G.learn) say(G.me.tw.name + ': ' + G.me.tw.text, 6); else coach(); hud();
@@ -184,7 +197,7 @@ function hud() {
   const h = $('#hint');
   const late = G.warn && performance.now() < G.warn.t;
   if (G.sel) {
-    const w = G.sel; put(h, late ? G.warn.s : TOWERS[w.k].name + '.' + (skills(w) || ' ' + TOWERS[w.k].info));
+    const w = G.sel; put(h, late ? G.warn.s : TOWERS[w.k].name + (w.p ? ' popped ' + w.p : '') + '.' + (skills(w) || ' ' + TOWERS[w.k].info));
     $$('[data-up]').forEach(e => { const c = e.dataset.up, own = (w.u || '').includes(c), can = b.canUp(w, c), p = b.upCost(w, c); put(e.querySelector('b'), own ? 'Bought' : can ? p + ' gold' : 'Buy both first'); e.className = 'up' + (own ? ' own' : !can ? ' lock' : b.gold < p ? ' poor' : '') + (c === 'm' ? ' max' : ''); }); put($('[data-a=sell] b'), '+' + b.sellFor(w));
   } else put(h, ghost ? G.late ? 'You\u2019re in the next game. Watch the hearts up top' : 'Your castle fell. Watch who survives up top!' : wait > 0 ? 'Starting in ' + wait + '. Place your towers!' : G.warn && performance.now() < G.warn.t ? G.warn.s
     : G.tool ? TOWERS[G.tool].name + ': ' + TOWERS[G.tool].info : tip(b) || (b.towers.length < 2 ? 'Drag a tower onto the grass' : coming(b)));
@@ -224,7 +237,7 @@ function coachTick(now) {
   el.hidden = !p; if (p) el.style.transform = `translate(${p.x - 16}px,${p.y + (n === 1 ? 0 : Math.sin(now / 160) * 5)}px)`;
 }
 // while a step is waiting, only the thing it asks for works
-function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || d.a === 'quit') return true; return n === 1 ? d.tool === 'boomer' || field : n === 3 ? field : n === 4 ? d.up === 'a' : d.a === 'bonus'; }
+function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || d.a === 'quit' || d.a === 'speed') return true; return n === 1 ? d.tool === 'boomer' || field : n === 3 ? field : n === 4 ? d.up === 'a' : d.a === 'bonus'; }
 
 function step() {
   const sims = [G.slot, ...Object.keys(G.ai).map(Number)];
@@ -240,8 +253,10 @@ function checkOut() {
 function record(won, t, round) { const r = mem.get('rec', { wins: 0, games: 0, best: 0 }); r.games++; if (won) r.wins++; r.best = Math.max(r.best, Math.floor(t)); r.round = Math.max(r.round || 0, round); mem.set('rec', r); }
 const results = (won, sub, rows, btns) => { W.setGhost(null); sfx(won ? 'win' : 'lose'); app.innerHTML = `<div class="end"><div class="box"><h1>${won ? 'You win!' : 'You lost!'}</h1><p class="tag">${sub}</p><div class="list">${rows.map((r, i) => `<div class="line${r.me ? ' me' : ''}"><b>${i + 1}</b><span>${esc(r.name)}</span><span>${r.v}</span></div>`).join('')}</div>${btns}</div></div>`; };
 function endPractice() {
-  const b = G.me, D = b.D, best = mem.get('rec', {}).round || 0; record(G.won, G.over, b.wave);
-  results(G.won, G.won ? `You survived all ${D.goal} rounds on ${D.name}!` : `You reached round ${b.wave} of ${D.goal} on ${D.name}`, [], `<div class="stats"><div><b>${b.wave}</b>Round</div><div><b>${b.kills}</b>Popped</div><div><b>${Math.max(best, b.wave)}</b>Best round</div></div><button class="big green" data-n="${G.level}">Play again</button><button class="big grey" data-a="home">Home</button>`); G = null;
+  const b = G.me, D = b.D, best = mem.get('rec', {}).round || 0, id = b.mapId + G.level, max = b.tw.lives || 20, n = G.won ? b.lives >= max * 0.9 ? 3 : b.lives >= max * 0.45 ? 2 : 1 : 0; record(G.won, G.over, b.wave);
+  const all = mem.get('stars', {}) || {}, had = all[id] || 0; if (n > had) { all[id] = n; mem.set('stars', all); }
+  const top = [...b.towers].sort((x, y) => (y.p || 0) - (x.p || 0))[0], next = { easy: 'medium', medium: 'hard' }[G.level], left = D.goal - b.wave;
+  results(G.won, G.won ? `${PLACES[b.mapId]} on ${D.name}, ${b.lives} hearts left` : left > 5 ? `You reached round ${b.wave} of ${D.goal} on ${D.name}` : left > 0 ? `So close! Only ${left} more ${left === 1 ? 'round' : 'rounds'} to go` : `So close! That was the last round`, [], `<div class="bigstars">${[1, 2, 3].map(k => STAR(n >= k)).join('')}</div><div class="stats"><div><b>${b.wave}</b>Round</div><div><b>${b.kills}</b>Popped</div><div><b>${Math.max(best, b.wave)}</b>Best round</div></div>${top && top.p ? `<div class="mvp"><img src="${IC[top.k]}" alt=""><span>Best tower: ${TOWERS[top.k].name}<br>${top.p} popped</span></div>` : ''}<button class="big green" data-n="${G.won && next ? next : G.level}">${G.won && next ? 'Try ' + LEVELS[next].name : 'Play again'}</button><button class="big grey" data-a="solo">Maps</button>`); G = null; setMood(0);
 }
 function endOnline(j) {
   const won = j.winner === j.me, host = j.host === j.me;
@@ -265,12 +280,12 @@ function loop(now) {
     const want = (serverNow() - G.at) / 1000 / DT, goal = Math.floor(want); let n = 0;
     while (G.me.tick < goal && n++ < 300) { for (const s in G.ai) while (G.B[s].tick < G.me.tick) G.B[s].step(); step(); }
     alpha = want - goal;
-  } else if (!frozen()) { G.acc += Math.min(0.25, (now - G.last) / 1000); while (G.acc >= DT) { G.acc -= DT; if (!G.over) step(); } alpha = G.acc / DT; }
+  } else if (!frozen()) { G.acc += Math.min(0.25, (now - G.last) / 1000) * G.speed; while (G.acc >= DT) { G.acc -= DT; if (!G.over) step(); } alpha = G.acc / DT; }
   G.last = now;
   if (G.sel && !G.me.towers.includes(G.sel)) { G.sel = null; drawCards(); }
   const t1 = G.learn === 1 && !(G.drag && G.drag.over);
   W.setGhost(G.drag && G.drag.over ? G.drag.over : null); if (t1) { W.spot.position.set(G.goal.c + 0.5 - COLS / 2, 0.03, G.goal.r + 0.5 - ROWS / 2); W.spot.material.color.set(0x35e05a); }
-  W.force = t1; W.draw(frozen() ? dt : dt, { alpha: frozen() ? 0 : Math.max(0, Math.min(1, alpha)), sel: G.sel, picking: !!G.tool && !G.learn, on: heard });
+  W.force = t1; W.draw(dt * (G.speed > 1 && !frozen() ? 1.5 : 1), { alpha: frozen() ? 0 : Math.max(0, Math.min(1, alpha)), sel: G.sel, picking: !!G.tool && !G.learn, on: heard });
   coachTick(now); if (!G) return;
   // slow phones get a slightly softer picture instead of a slideshow
   if (dt > 0.03 && dt < 0.1) { if (++slow > 90 && W.quality > 0.55) { W.quality -= 0.2; slow = 0; fit(); } } else slow = Math.max(0, slow - 1);
@@ -298,8 +313,11 @@ addEventListener('pointerdown', e => {
   wake(); if (e.target.closest('input')) return; const el = e.target.closest('button'), d = el ? el.dataset : {}; if (el && el.disabled) return;
   if (el && !d.c) e.preventDefault();
   if (d.n) return solo(d.n);
+  if (d.map) { mem.set('map', +d.map); sfx('tick'); return maps(); }
   switch (d.a) {
     case 'home': return home();
+    case 'solo': return mem.get('learned', false) ? maps() : solo('easy', true);
+    case 'speed': G.speed = G.speed % 3 + 1; mem.set('speed', G.speed); return put(el, G.speed + 'x');
     case 'learn': return solo('easy', true);
     case 'sound': { const v = !mem.get('sound', true); mem.set('sound', v); setSound(v); sfx('coin'); return put(el, 'Sound ' + (v ? 'on' : 'off')); }
     case 'create': case 'join': return enter(d.a);

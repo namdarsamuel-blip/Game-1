@@ -1,6 +1,6 @@
 # Tower Wars
 
-A 3D phone tower defense game. 12 towers with 3 named upgrades each. Rounds keep getting harder: camo needs a Scout, metal needs a Cannon, blimps burst into more. Solo on Easy, Medium or Hard, or with friends on the same rounds until one castle is left.
+A premium looking 3D phone tower defense game with 3 maps and 27 stars to earn. 12 towers with 3 named upgrades each. Rounds keep getting harder: camo needs a Scout, metal needs a Cannon, blimps burst into more. Solo on Easy, Medium or Hard, or with friends on the same rounds until one castle is left.
 
 Live at https://sam-game-1.vercel.app (every push to `main` deploys). Plain HTML, CSS and JavaScript, no build step.
 

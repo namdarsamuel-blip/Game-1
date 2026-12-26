@@ -60,6 +60,7 @@ export function roundOf(n) {
   if (n % 3) o.push(['brute', Math.round(n / 3.6)]); if (n % 5 === 0) o.push(['boss', Math.max(1, Math.round(n / 9))]); if (n > 17) o.push(['camo', n - 12], ['brute', Math.round((n - 14) / 2)]); return o;
 }
 export const NEWS = { 4: 'Camo is next! Get a Scout', 6: 'Metal is next! Get a Cannon', 9: 'A Blimp is next! Get Zap' };
+export const PLACES = ['Meadow', 'Canyon', 'Snowfall'];
 export const TWISTS = [
   { name: 'Gold Rush', text: 'Everyone earns 50% more gold', pay: 1.5 },
   { name: 'Speed Day', text: 'Balloons move faster', spd: 1.12 },
@@ -135,8 +136,8 @@ export class Board {
   }
   // one hit from a tower: metal shrugs off anything that cannot break it
   hit(m, S, w) {
-    const t = this.t, ok = m.k !== 'brute' || S.metal, big = m.k === 'boss';
-    if (ok) { m.hp -= S.dmg * w.hard * (big && S.blimp || 1) * (m.weak > t ? 1.3 : 1); if (S.tox) { m.tox = S.tox * w.hard; m.toxT = t + 4; } if (S.mark) m.weak = t + 3; }
+    const t = this.t, ok = m.k !== 'brute' || S.metal, big = m.k === 'boss', was = m.hp;
+    if (ok) { m.hp -= S.dmg * w.hard * (big && S.blimp || 1) * (m.weak > t ? 1.3 : 1); if (S.tox) { m.tox = S.tox * w.hard; m.toxT = t + 4; } if (S.mark) m.weak = t + 3; if (S.tox) m.by = w.c * 10 + w.r; if (was > 0 && m.hp <= 0) w.p = (w.p || 0) + 1; }
     if (S.slow && !big) { m.cold = t + 1.6; m.slow = S.slow; } if (S.push && !big) m.d = Math.max(0, m.d - S.push * (m.k === 'brute' ? 0.5 : 1));
   }
   step() {
@@ -156,7 +157,7 @@ export class Board {
       this.mons.push({ id: this.uid++, k: q.k, src: q.src, hp, max: hp, d: 0, cold: 0, seen: 0 }); return false;
     });
     for (const m of this.mons) {
-      m.d += MONSTERS[m.k].spd * (this.tw.spd || 1) * (m.cold > t ? m.slow || 0.5 : 1) * DT; m.p = this.pos(m.d); if (m.toxT > t) m.hp -= m.tox * (m.weak > t ? 1.3 : 1) * DT;
+      m.d += MONSTERS[m.k].spd * (this.tw.spd || 1) * (m.cold > t ? m.slow || 0.5 : 1) * DT; m.p = this.pos(m.d); if (m.toxT > t) { const was = m.hp; m.hp -= m.tox * (m.weak > t ? 1.3 : 1) * DT; if (was > 0 && m.hp <= 0) { const w = this.towers.find(w => w.c * 10 + w.r === m.by); if (w) w.p = (w.p || 0) + 1; } }
       if (m.d >= this.len) {
         m.gone = true; const h = MONSTERS[m.k].hurt; this.lives = Math.max(0, this.lives - h); this.fx.push({ k: 'ouch', n: h, t });
         this.tally(m, true);
