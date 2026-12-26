@@ -10,3 +10,33 @@
 .row.fast #bonus{flex-direction:column;gap:0;font-size:17px;line-height:1.08}.row.fast #bonus b{font-size:16px}.row.fast{height:44px}
 .card i{opacity:.68}
 .card span{z-index:3}
+
+/* ---- battle screen: income, camo and regrow switches, attack cards ---- */
+.row{grid-template-columns:1.25fr 1.05fr .85fr .85fr;gap:5px;height:44px}
+.gold-pill{font-size:24px;gap:4px}.gold-pill .ic{width:22px;height:22px}
+.eco{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(#0b1130,#18214e);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(111,220,60,.6);line-height:1.02;white-space:nowrap}
+.eco b{font-weight:400;font-size:21px;color:#8dff5a}.eco small{font-size:14px;color:#dbe4ff}
+.mod{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:17px;--a:#7488b8;--b:#46578a}.mod small{font-size:14px;color:#fff}.mod.on{--a:#ffc93a;--b:#e07d08;border-color:#ffe14a}.mod.lock{--a:#4e5a86;--b:#333d66;color:#d5dbef}
+.card.send{--a:#ffc0b0;--b:#c93a3a}
+.card.send img{width:44px;height:44px;margin-left:-22px;top:9px}
+.card em,.card u{position:absolute;top:1px;z-index:3;font-size:15px;line-height:15px;text-decoration:none;text-shadow:none;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.card em{left:4px;color:#fff}.card u{right:4px;color:#8dff5a}.card u.bad{color:#ff9d8f}
+.up{position:relative;padding-bottom:9px}.up i{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:4px}.up u{width:18px;height:6px;border-radius:3px;background:rgba(8,12,34,.6)}.up u.on{background:#ffe14a}
+.ups{flex:1.75}.ups.last{flex:1;grid-template-columns:1fr 1fr}
+.pick.two{gap:8px}
+/* tower picker and balloon guide */
+.home.kit,.home.guide{justify-content:center}h2{font-weight:400;font-size:30px;line-height:32px;color:var(--gold);text-shadow:0 3px 0 #0b1026}
+.cards.all{--h:66px;height:calc(var(--h)*3 + 8px)}.cards.all .card img{width:44px;height:44px;margin-left:-22px;top:-1px}.cards.all .card{opacity:1}.cards.all .card:not(.has){--a:#8fa0cc;--b:#4a5a8c}.cards.all .card.has b{background:linear-gradient(#2fae2a,#14701a);color:#fff}
+.about{font-size:18px;height:22px;line-height:22px;white-space:nowrap}.about b{font-weight:400;color:var(--gold)}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}.path{background:linear-gradient(#0f1738,#1a2454);border-radius:12px;padding:6px 8px;display:grid;grid-template-rows:18px repeat(4,34px);gap:1px;min-width:0}.path b{font-weight:400;font-size:16px;line-height:18px;color:#8dd0ff}.path div{line-height:1.05;display:flex;flex-direction:column;justify-content:center}.path span{font-size:16px;color:#ffe08a}.path small{font-size:14px;line-height:15px;letter-spacing:-.01em}
+.glist{display:flex;flex-direction:column;gap:3px}.glist>div{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;height:42px;background:linear-gradient(#3f55a6,#2f418a);border-radius:10px;padding:0 6px;text-align:left}.glist img{width:42px;height:42px}.glist p{display:flex;flex-direction:column;line-height:1.08}.glist b{font-weight:400;font-size:17px;color:#ffe08a}.glist span{font-size:15px}
+@media(min-height:720px){.cards.all{--h:74px}.cards.all .card img{width:52px;height:52px;margin-left:-26px}.path{grid-template-rows:18px repeat(4,38px)}.card.send img{width:50px;height:50px;margin-left:-25px;top:11px}}
+@media(max-height:680px){.glist>div{height:36px}.glist img{width:36px;height:36px}.home.kit .big,.home.guide .big{height:48px;font-size:24px}.home.kit .box,.home.guide .box{gap:6px;padding:10px}.cards.all{--h:58px}.cards.all .card img{width:36px;height:36px;margin-left:-18px}.path{grid-template-rows:16px repeat(4,31px)}}
+@media(max-width:374px){.path small{font-size:13px}.path span{font-size:15px}.glist span{font-size:13.5px}.mod{font-size:15px}.about{font-size:16px}}
+.path small,.glist span{white-space:nowrap}.card.send img{top:3px}.card.send.shut b{font-size:14px}#speed{min-width:44px}#top .foe{max-width:none}
+@media(min-height:720px){.card.send img{top:6px}}
+.path,.path div{grid-template-columns:minmax(0,1fr);min-width:0}
+@media(max-height:600px){.glist{gap:2px}.glist>div{height:34px;border-radius:8px}.glist img{width:32px;height:32px}.glist b{font-size:16px}.glist span{font-size:14px}h2{font-size:26px;line-height:27px}.cards.all{--h:52px}.cards.all .card span{bottom:16px}.path{padding:4px 7px;grid-template-rows:15px repeat(4,29px);gap:0}.path span{font-size:15px}.path small{font-size:13px;line-height:13px}.home.kit .pair button{height:40px}}
+@media(max-width:380px){.card span{font-size:13.5px}}
+.card.send.shut b{font-size:13px;white-space:nowrap;letter-spacing:-.02em}.card.send span{font-size:13.5px}
+@media(max-width:374px){.card.send.shut b{font-size:12.5px}.card.send span{font-size:12.5px}}

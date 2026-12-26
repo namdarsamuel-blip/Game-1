@@ -1,0 +1,67 @@
+/* All towers and their upgrades. Two paths (A and B) with 4 steps each; only one path can go past step 2.
+   kind: sharp cannot hurt metal, blast cannot hurt soot or stripe, ice cannot touch frost or stripe, any hurts everything.
+   upgrade changes: "x+" adds, "x*" multiplies, plain sets. */
+const T = (name, info, cost, base, A, B) => ({ name, info, cost, ...base, A, B });
+export const TOWERS = {
+  popper: T('Dart', 'Cheap and quick to start', 200, { kind: 'sharp', dmg: 1, rate: 1.15, range: 1.9, pierce: 1 },
+    [['Sharp Darts', 'Hits 2 balloons', 140, { 'pierce+': 1 }], ['Razor Darts', 'Hits 4 balloons', 200, { 'pierce+': 2 }], ['Giant Bolt', 'Goes through 18 balloons', 550, { 'pierce+': 14 }], ['Siege Bow', 'Hits metal, 3x damage', 1700, { 'pierce+': 25, 'dmg+': 2, kind: 'any' }]],
+    [['Long Arms', 'Sees 15% farther', 90, { 'range*': 1.15 }], ['Night Eyes', 'Can hit camo', 120, { camo: true, 'range*': 1.08 }], ['Three Darts', 'Throws 3 darts at once', 450, { 'shots+': 2 }], ['Dart Frenzy', 'Throws 4 times faster', 3600, { 'rate*': 4 }]]),
+  tack: T('Nailer', 'Hits everything around it', 280, { kind: 'sharp', dmg: 1, rate: 0.75, range: 1.25, pierce: 8, all: true },
+    [['Quick Nails', 'Shoots 35% faster', 210, { 'rate*': 1.35 }], ['Rapid Nails', 'Another 35% faster', 300, { 'rate*': 1.35 }], ['Nail Storm', 'Twice the nails', 550, { 'pierce*': 2, 'rate*': 1.2 }], ['Fire Wheel', 'Burns all, breaks metal', 2700, { kind: 'any', 'pierce+': 44, 'rate*': 2.2, 'dmg+': 1 }]],
+    [['Long Nails', 'Reaches 15% farther', 75, { 'range*': 1.15 }], ['Longer Nails', 'Another 15% farther', 175, { 'range*': 1.15 }], ['Saw Blades', 'Cuts through far more', 650, { 'pierce*': 2.5 }], ['Saw Storm', 'Double damage and speed', 2800, { 'dmg+': 1, 'rate*': 2, 'range*': 1.2 }]]),
+  sniper: T('Sniper', 'Shoots anywhere on the map', 350, { kind: 'sharp', dmg: 2, rate: 0.45, range: 14, pierce: 1, aim: 'strong' },
+    [['Steel Rounds', 'Hits metal, pops 4 layers', 350, { 'dmg+': 2, kind: 'any' }], ['Heavy Rounds', 'Pops 7 layers', 1000, { 'dmg+': 3 }], ['One Shot', 'Pops 18 layers', 2800, { 'dmg+': 11 }], ['Blimp Breaker', 'Stuns blimps, 40 damage', 8000, { 'dmg+': 22, stun: 1.6, stunBig: true }]],
+    [['Quick Hands', 'Shoots 60% faster', 350, { 'rate*': 1.6 }], ['Night Sights', 'Can hit camo', 300, { camo: true }], ['Rapid Rifle', 'Shoots 3 times faster', 2800, { 'rate*': 3 }], ['Bounty Hunter', 'Earns 200 gold a payday', 6500, { pay: 200, 'dmg+': 2 }]]),
+  boomer: T('Cannon', 'Blasts groups, breaks metal', 585, { kind: 'blast', dmg: 1, rate: 0.7, range: 1.9, pierce: 14, splash: 0.65 },
+    [['Long Barrel', 'Shoots 25% farther', 180, { 'range*': 1.25 }], ['Sharp Shrapnel', 'Hurts soot balloons too', 300, { kind: 'any', 'pierce+': 6 }], ['Big Boom', 'Double damage, big blast', 900, { 'dmg+': 1, 'splash*': 1.4, 'pierce*': 1.8 }], ['Shock Shells', 'Stuns whatever it hits', 3600, { stun: 0.8, 'dmg+': 1, 'pierce+': 15 }]],
+    [['Bigger Bombs', 'Wider blast', 360, { 'splash*': 1.3, 'pierce+': 10 }], ['Rockets', 'Faster and farther', 400, { 'rate*': 1.4, 'range*': 1.1 }], ['Blimp Bomb', '12 times damage to blimps', 1000, { big: 12 }], ['Blimp Hunter', '35 times damage to blimps', 3600, { big: 35, 'rate*': 1.25 }]]),
+  frosty: T('Ice', 'Freezes balloons around it', 380, { kind: 'ice', dmg: 0, rate: 0.45, range: 1.35, pierce: 30, all: true, slow: 0.12, slowT: 1.3 },
+    [['Long Chill', 'Stays cold much longer', 120, { 'slowT+': 1 }], ['Full Freeze', 'Freezes frost too', 250, { kind: 'any' }], ['Ice Crack', 'Pops a layer every freeze', 1100, { 'dmg+': 1, 'rate*': 1.2 }], ['Ice Spikes', 'Triple damage, faster', 3800, { 'dmg+': 2, 'rate*': 1.7, 'pierce*': 2 }]],
+    [['Wide Freeze', 'Reaches 25% farther', 225, { 'range*': 1.25 }], ['Deep Freeze', 'Freezes twice as many', 300, { 'pierce*': 2, 'rate*': 1.2 }], ['Blizzard', 'Freezes 2.6x as often', 2400, { 'rate*': 2.6, 'range*': 1.15 }], ['Ice Age', 'Freezes blimps too', 5500, { slowBig: true, 'range*': 1.5, 'pierce*': 3 }]]),
+  poison: T('Toxic', 'Sticky goo slows them down', 270, { kind: 'any', dmg: 0, rate: 1, range: 2, pierce: 1, slow: 0.55, slowT: 5, aim: 'fresh' },
+    [['Extra Sticky', 'Slow lasts twice as long', 200, { 'slowT*': 2 }], ['Acid Mix', 'Eats a layer every 2 sec', 400, { tox: 0.5 }], ['Melting Goo', 'Eats 3 layers a second', 2000, { tox: 3 }], ['Meltdown', 'Melts blimps, 14 a second', 6500, { tox: 14 }]],
+    [['Thick Goo', 'Slows them a lot more', 120, { slow: 0.38 }], ['Big Splash', 'Covers small groups', 650, { splash: 0.8, 'pierce+': 7 }], ['Goo Sprayer', 'Shoots 3 times faster', 1800, { 'rate*': 3 }], ['Goo Flood', 'Covers huge groups', 3600, { 'splash*': 2.2, 'pierce+': 50 }]]),
+  blade: T('Glaive', 'Curves through a crowd', 380, { kind: 'sharp', dmg: 1, rate: 0.8, range: 2.1, pierce: 4, splash: 0.75 },
+    [['Wide Curve', 'Hits 8 balloons', 250, { 'pierce+': 4 }], ['Steel Edge', 'Hits 14 balloons', 300, { 'pierce+': 6 }], ['Bounce', 'Bounces all over the place', 1300, { 'pierce+': 26, 'splash*': 1.9 }], ['Blade King', 'Hits metal, 3x damage', 7000, { 'dmg+': 2, kind: 'any', 'rate*': 1.8 }]],
+    [['Quick Wrist', 'Throws 25% faster', 120, { 'rate*': 1.25 }], ['Hot Edge', 'Breaks metal', 180, { kind: 'any' }], ['Spring Arm', 'Throws twice as fast', 1500, { 'rate*': 2.1 }], ['Blur', 'Faster, 2x damage', 3400, { 'rate*': 1.8, 'dmg+': 1 }]]),
+  shadow: T('Shadow', 'Always sees camo, very fast', 500, { kind: 'sharp', dmg: 1, rate: 1.7, range: 2.2, pierce: 2, camo: true },
+    [['Training', 'Faster and farther', 300, { 'rate*': 1.2, 'range*': 1.1 }], ['Sharp Stars', 'Each star hits 4', 350, { 'pierce+': 2 }], ['Double Throw', 'Throws 2 stars at once', 900, { 'shots+': 1 }], ['Star Storm', 'Throws 5 stars at once', 3000, { 'shots+': 3, 'dmg+': 1 }]],
+    [['Homing Stars', 'Each star hits 1 more', 250, { 'pierce+': 1, 'range*': 1.1 }], ['Trickster', 'Some balloons turn back', 400, { push: 2, chance: 0.12 }], ['Smoke Bomb', 'Stuns whole groups', 2000, { splash: 0.75, 'pierce+': 12, stun: 0.5 }], ['Smoke Screen', 'All balloons 30% slower', 3200, { mapSlow: 0.7 }]]),
+  mage: T('Mage', 'Magic for every problem', 550, { kind: 'sharp', dmg: 1, rate: 0.95, range: 2.1, pierce: 3, splash: 0.55 },
+    [['Strong Magic', 'Hits 8 balloons', 300, { 'pierce+': 5 }], ['Lightning', 'Hits metal, jumps to 22', 950, { 'pierce+': 14, kind: 'any', 'splash*': 1.7 }], ['Gust Spell', 'Blows balloons back', 2200, { push: 1.6, chance: 0.4 }], ['Superstorm', '3x damage, wider storm', 7500, { 'dmg+': 2, 'pierce+': 30, 'rate*': 1.5, 'splash*': 1.5 }]],
+    [['Spark Burst', 'Bursts, breaks metal', 300, { kind: 'any', 'pierce+': 6 }], ['Third Eye', 'Can hit camo', 300, { camo: true }], ['Flame Stream', 'Shoots 6 times faster', 3000, { 'rate*': 6 }], ['Fire Bird', 'Triple damage', 6000, { 'dmg+': 2, 'range*': 1.2 }]]),
+  zapper: T('Zap', 'One giant hit at a time', 900, { kind: 'any', dmg: 8, rate: 0.55, range: 2.8, pierce: 1, aim: 'strong' },
+    [['Overcharge', 'Double damage', 700, { 'dmg+': 8 }], ['Chain Bolt', 'Jumps to 4 more', 900, { 'pierce+': 4, splash: 1.8 }], ['Thunder', '40 damage a hit', 2600, { 'dmg+': 24 }], ['Storm King', 'Twice as fast, jumps to 14', 8000, { 'pierce+': 10, 'rate*': 2 }]],
+    [['Tall Coil', 'Reaches 20% farther', 250, { 'range*': 1.2 }], ['Fast Charge', 'Shoots 50% faster', 600, { 'rate*': 1.5 }], ['Blimp Shock', '3 times damage to blimps', 2400, { big: 3 }], ['Overload', 'Stuns all, even blimps', 5500, { stun: 0.9, stunBig: true, 'rate*': 1.6 }]]),
+  laser: T('Laser', 'A beam that never stops', 950, { kind: 'sharp', dmg: 1, rate: 4, range: 2.9, pierce: 3, line: true },
+    [['Tight Beam', 'Goes through 5 balloons', 250, { 'pierce+': 2 }], ['Fast Pulse', 'Shoots 40% faster', 900, { 'rate*': 1.4 }], ['Power Beam', 'Hits metal, 2x damage', 3000, { 'dmg+': 1, kind: 'any' }], ['Ray of Doom', 'Melts everything in line', 15000, { 'dmg+': 4, 'pierce+': 50, 'rate*': 2 }]],
+    [['Long Lens', 'Reaches 25% farther', 200, { 'range*': 1.25 }], ['Night Lens', 'Can hit camo', 400, { camo: true }], ['Twin Beam', 'Two beams at once', 2800, { 'shots+': 1 }], ['Blimp Cutter', '4 times damage to blimps', 6000, { big: 4, 'rate*': 1.5 }]]),
+  mortar: T('Mortar', 'Bombs the biggest crowd', 750, { kind: 'blast', dmg: 1, rate: 0.5, range: 14, pierce: 18, splash: 0.85, aim: 'crowd' },
+    [['Bigger Shells', 'Wider blast', 450, { 'splash*': 1.25, 'pierce+': 10 }], ['All Rounder', 'Hurts every kind', 600, { kind: 'any' }], ['Mega Shell', 'Double damage, huge blast', 1300, { 'dmg+': 1, 'splash*': 1.35, 'pierce*': 1.8 }], ['Siege Fire', '8 damage, stuns', 7500, { 'dmg+': 6, stun: 0.5 }]],
+    [['Fast Loader', 'Shoots 35% faster', 450, { 'rate*': 1.35 }], ['Hot Oil', 'Leaves them on fire', 500, { tox: 0.8 }], ['Spotlight', 'Strips camo off', 900, { camo: true, strip: true }], ['Shell Storm', '3 times faster, stronger', 5500, { 'rate*': 3, 'dmg+': 1 }]]),
+  plane: T('Plane', 'Flies loops, hits all over', 900, { kind: 'sharp', dmg: 1, rate: 1.3, range: 14, pierce: 5, splash: 0.7, shots: 3, aim: 'random' },
+    [['Rapid Fire', 'Shoots 35% faster', 600, { 'rate*': 1.35 }], ['Sharp Rain', 'Each dart hits 8', 500, { 'pierce+': 3 }], ['Full Load', 'Twice the darts', 2200, { 'shots*': 2 }], ['Air Fleet', 'Triple damage, any kind', 12000, { 'dmg+': 2, kind: 'any', 'shots+': 4, 'rate*': 1.5 }]],
+    [['Mini Bombs', 'Breaks metal', 400, { kind: 'any' }], ['Night Goggles', 'Can hit camo', 350, { camo: true }], ['Bomb Run', 'Big bomb every 15 sec', 3600, { nuke: 40 }], ['Sky Fall', 'Bomb wipes out the map', 9000, { nuke: 350 }]]),
+  mines: T('Trapper', 'Drops spikes on the road', 650, { kind: 'sharp', dmg: 1, rate: 0.3, range: 2.2, pierce: 6, mine: true, camo: true },
+    [['Bigger Piles', 'Each pile pops 11', 500, { 'pierce+': 5 }], ['Glowing Hot', 'Breaks metal', 600, { kind: 'any' }], ['Giant Spikes', 'Each pile pops 40', 1800, { 'pierce+': 29, 'dmg+': 1 }], ['Boom Traps', 'Piles explode for 12', 7000, { 'dmg+': 10, splash: 0.9 }]],
+    [['Faster Work', 'Drops 50% faster', 500, { 'rate*': 1.5 }], ['Even Faster', 'Another 50% faster', 850, { 'rate*': 1.5 }], ['Blimp Shredder', '8 times damage to blimps', 2500, { big: 8 }], ['Spike Rain', 'Covers the whole road', 6000, { 'rate*': 4, 'range*': 3 }]]),
+  fan: T('Fan', 'Blows balloons backward', 450, { kind: 'any', dmg: 0, rate: 0.36, range: 1.6, pierce: 12, all: true, push: 1, chance: 1 },
+    [['Strong Wind', 'Pushes 50% farther', 300, { 'push*': 1.5 }], ['Wide Gust', 'Pushes twice as many', 500, { 'pierce*': 2, 'range*': 1.15 }], ['Whirl', 'Pushes twice as far', 1900, { 'push*': 1.9 }], ['Hurricane', 'Twice as often, and blimps', 6000, { 'rate*': 2, pushBig: 0.35 }]],
+    [['Clear Air', 'Blows camo right off', 350, { camo: true, strip: true }], ['Cold Breeze', 'Slows them for 3 seconds', 400, { slow: 0.65, slowT: 3 }], ['Sandstorm', 'Pops 2 layers a gust', 1600, { 'dmg+': 2 }], ['Cyclone', '8 damage, hits far more', 5200, { 'dmg+': 6, 'pierce*': 3 }]]),
+  banner: T('Drum', 'Nearby towers shoot faster', 900, { range: 1.7, fast: 1.15 },
+    [['Big Drum', 'Reaches 25% farther', 400, { 'range*': 1.25 }], ['War Beat', 'Nearby towers 30% faster', 850, { fast: 1.3 }], ['War Cry', 'Nearby damage goes up 1', 3200, { hard: 1 }], ['War Machine', 'Nearby towers 80% faster', 8000, { fast: 1.8 }]],
+    [['Good Deals', 'Nearby costs 10% less', 450, { deal: 0.9 }], ['Watchtower', 'Nearby towers hit camo', 800, { sight: true }], ['Fire Arrows', 'Nearby hurt every kind', 1600, { melt: true }], ['Trade Hub', 'Attacks earn 25% more', 4500, { trade: 1.25, pay: 100 }]]),
+  goldie: T('Bank', 'More gold every payday', 1000, { pay: 45 },
+    [['More Gold', '+30 gold a payday', 400, { 'pay+': 30 }], ['Gold Mine', '+65 gold a payday', 900, { 'pay+': 65 }], ['Gold Vault', '+170 gold a payday', 2800, { 'pay+': 170 }], ['Royal Mint', '+600 gold a payday', 9500, { 'pay+': 600 }]],
+    [['Medic Tent', 'Heals 1 heart a payday', 300, { heal: 1 }], ['Fine Coins', '25% more gold', 600, { 'pay*': 1.25 }], ['Savings', '4% interest every round', 2500, { interest: 0.04 }], ['Investor', '+400 gold a payday', 6500, { 'pay+': 400 }]]),
+  titan: T('Titan', 'The super hero. Pure chaos', 3500, { kind: 'sharp', dmg: 1, rate: 13, range: 2.5, pierce: 1 },
+    [['Laser Eyes', 'Burns any kind, hits 2', 2500, { kind: 'any', 'pierce+': 1 }], ['Blaze Eyes', 'Hits 4, 40% faster', 4500, { 'pierce+': 2, 'rate*': 1.4 }], ['Sun Form', 'Three beams at once', 14000, { 'shots+': 2, 'pierce+': 6, 'range*': 1.2 }], ['Star Form', '7 damage, five beams', 40000, { 'dmg+': 6, 'shots+': 2, 'pierce+': 10 }]],
+    [['Far Sight', 'Sees 35% farther', 1000, { 'range*': 1.35 }], ['Dark Sight', 'Can hit camo', 700, { camo: true }], ['Double Punch', 'Hits two at once', 7000, { 'shots+': 1, 'dmg+': 1 }], ['Doom Form', 'Crushes and stuns blimps', 30000, { 'dmg+': 6, big: 4, stun: 0.25, stunBig: true }]]),
+};
+export const STARTERS = ['popper', 'boomer', 'shadow', 'goldie', 'mage', 'titan'];
+const memo = {};
+export function stats(w) {
+  const id = w.k + (w.A || 0) + (w.B || 0); if (memo[id]) return memo[id]; const { A, B, name, info, cost, ...o } = TOWERS[w.k]; o.shots = o.shots || 1; o.big = 1;
+  for (const [path, n] of [[A, w.A || 0], [B, w.B || 0]]) for (let i = 0; i < n; i++) { const m = path[i][3]; for (const q in m) { const op = q.slice(-1), k = q.slice(0, -1); if (op === '+') o[k] = (o[k] || 0) + m[q]; else if (op === '*') o[k] *= m[q]; else o[q] = m[q]; } }
+  return memo[id] = o;
+}
