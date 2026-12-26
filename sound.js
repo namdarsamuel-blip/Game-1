@@ -8,10 +8,11 @@ const S = {
   pop: () => { tone(500 + Math.random() * 500, 140, 0.07, 'triangle', 0.13); noise(0.04, 5000, 0.08); },
   boom: () => { tone(130, 40, 0.22, 'sine', 0.2); noise(0.18, 900, 0.16); },
   zap: () => tone(1300, 180, 0.11, 'sawtooth', 0.045), ice: () => tone(1700, 2500, 0.08, 'sine', 0.035),
+  laser: () => tone(900, 500, 0.09, 'sawtooth', 0.03), snipe: () => { tone(700, 90, 0.1, 'square', 0.06); noise(0.09, 3000, 0.12); }, tick: () => noise(0.05, 4200, 0.07), glub: () => tone(180, 360, 0.12, 'sine', 0.08), whoosh: () => noise(0.3, 1200, 0.1),
   build: () => { tone(200, 90, 0.12, 'square', 0.07); noise(0.08, 1600, 0.12); }, up: () => [523, 659, 784].forEach((f, i) => tone(f, f, 0.14, 'triangle', 0.11, i * 0.07)),
   send: () => tone(260, 620, 0.2, 'triangle', 0.12), coin: () => { tone(990, 990, 0.07, 'square', 0.045); tone(1320, 1320, 0.14, 'square', 0.045, 0.07); },
   ouch: () => { tone(320, 70, 0.35, 'sawtooth', 0.12); noise(0.2, 700, 0.18); }, alarm: () => { tone(440, 440, 0.12, 'square', 0.06); tone(330, 330, 0.18, 'square', 0.06, 0.14); }, no: () => tone(170, 130, 0.12, 'square', 0.06),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.13, i * 0.12)), lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, f * 0.97, 0.3, 'triangle', 0.12, i * 0.2)),
 };
-const GAP = { pop: 45, boom: 90, zap: 90, ice: 120, ouch: 200 };
+const GAP = { pop: 45, boom: 90, zap: 90, ice: 120, laser: 110, snipe: 120, tick: 110, glub: 130, whoosh: 250, ouch: 200 };
 export function play(k) { if (!on || !ac || ac.state !== 'running' || document.hidden) return; const n = performance.now(); if (n - (last[k] || 0) < (GAP[k] || 0)) return; last[k] = n; try { S[k](); } catch {} }

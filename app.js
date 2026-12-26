@@ -1,4 +1,4 @@
-import { Board, Bot, TOWERS, LEVELS, COLS, ROWS, DT, NEWS } from './engine.js';
+import { Board, Bot, TOWERS, stats, LEVELS, COLS, ROWS, DT, NEWS } from './engine.js';
 import { World } from './world.js';
 import { play as sfx, wake, setSound } from './sound.js';
 import { rpc, serverNow } from './net.js';
@@ -86,7 +86,7 @@ function apply(j, fresh) {
     const g = G;
     for (const p of j.players) if (p.slot !== g.slot) {
       const sim = g.ai[p.slot];
-      if (p.bot && j.host === g.slot && !sim && p.out === null) { const b = new Board(j.seed); if (p.st) b.fromSnap(p.st, tickNow(j)); g.B[p.slot] = b; g.ai[p.slot] = new Bot(b, 1.25); }
+      if (p.bot && j.host === g.slot && !sim && p.out === null) { const b = new Board(j.seed, 'easy'); if (p.st) b.fromSnap(p.st, tickNow(j)); g.B[p.slot] = b; g.ai[p.slot] = new Bot(b, 1.25); }
       else if (sim && j.host !== g.slot) { delete g.ai[p.slot]; }
       if (!g.ai[p.slot]) g.B[p.slot] = { dead: p.out !== null, lives: p.st ? p.st.l : g.me.tw.lives || 20 };
       else if (p.out !== null) g.B[p.slot].dead = true;
@@ -105,7 +105,7 @@ function apply(j, fresh) {
 }
 const tickNow = j => Math.max(0, Math.floor((serverNow() - j.start) / 1000 / DT));
 function begin(j) {
-  const mine = j.players.find(p => p.slot === j.me), s = mem.get('save', null), b = new Board(j.seed);
+  const mine = j.players.find(p => p.slot === j.me), s = mem.get('save', null), b = new Board(j.seed, 'easy');
   if (mine.out !== null) b.dead = true;
   else if (s && s.code === R.code && s.game === j.game && s.board) b.load(s.board);
   else if (mine.st) b.fromSnap(mine.st, tickNow(j));
@@ -151,7 +151,7 @@ function solo(level, learn) {
 function start(o) {
   demo = null; if (document.activeElement) document.activeElement.blur();
   G = { ...o, me: o.B[o.slot], out: [], tool: null, sel: null, news: [], last: performance.now(), acc: 0, over: 0, quit: 0 };
-  app.innerHTML = `<div id="top"><div class="foes"><div class="foe me"><span>You</span><b>${HEART}<em id="lv"></em></b></div><div id="foes"></div></div>
+  app.innerHTML = `<div id="top"${o.online ? '' : ' class="solo"'}><div class="foes"><div class="foe me"><span>You</span><b>${HEART}<em id="lv"></em></b></div><div id="foes"></div></div>
       <div class="pills"><div class="pill" id="round"></div><div class="news" id="news"></div><button class="pill" data-a="quit" id="quit">Quit</button></div><div id="coach" hidden></div></div>
     <div id="field"></div>
     <div id="tray"><div class="row"><div class="gold-pill">${COIN}<em id="gd"></em></div><button class="red" data-a="bonus" id="bonus"><span>Bonus wave</span><b></b></button></div>
@@ -162,12 +162,15 @@ function start(o) {
 const nameOf = s => (G.P.find(p => p.slot === s) || { name: 'Someone' }).name;
 function drawFoes() { $('#foes').innerHTML = G.P.filter(p => p.slot !== G.slot).map(p => `<div class="foe" data-aim="${p.slot}"><span>${esc(p.name)}</span><b>${HEART}<em></em></b></div>`).join(''); $('#foes').style.flexGrow = G.P.length - 1; $('.foes').classList.toggle('many', G.P.length > 4); }
 const card = (k, name, attr) => `<button class="card" ${attr}="${k}"><img src="${IC[k]}" alt="" draggable="false"><i></i><span>${name}</span><b></b></button>`;
+const upBtn = (w, c) => { const q = TOWERS[w.k].up[c]; return `<button class="up" data-up="${c}"><span>${q.n}</span><small>${q.t}</small><b></b></button>`; };
+// what a tower can and cannot hit, in plain words
+function skills(w) { const S = stats(w); if (!S.rate) return ''; return ' Camo: ' + (S.camo ? 'yes' : 'no') + '. Metal: ' + (S.metal ? 'yes' : S.slow || S.push ? 'only ' + (S.slow ? 'slows' : 'pushes') : 'no') + '.'; }
 function drawCards() {
   const el = $('#cards'); if (!el) return; const w = G.sel; el.className = 'cards' + (w ? ' three' : '');
-  el.innerHTML = w ? '<button class="act green" data-a="up"><span></span><b></b></button><button class="act red" data-a="sell"><span>Sell</span><b></b></button><button class="act grey" data-a="close"><span>Close</span></button>'
+  el.innerHTML = w ? `<div class="ups">${'ab'.split('').map(c => upBtn(w, c)).join('')}</div><div class="ups last">${upBtn(w, 'm')}<button class="act red" data-a="sell"><span>Sell</span><b></b></button><button class="act grey" data-a="close"><span>Close</span></button></div>`
     : Object.keys(TOWERS).map(k => card(k, TOWERS[k].name, 'data-tool')).join('');
 }
-function say(t, s = 3) { G.news.push({ t, s }); if (G.news.length > 3) G.news.splice(1, 1); }
+function say(t, s = 3) { if (t.length > 27) { G.warn = { s: t, t: performance.now() + s * 1000 }; return; } G.news.push({ t, s }); if (G.news.length > 3) G.news.splice(1, 1); }
 function fit() {
   if (!W) return; const w = innerWidth, h = innerHeight; if (!G) return W.resize(w, h, { x: Math.max(6, w / 2 - 260), y: 120, w: Math.min(w - 12, 520), h: Math.max(200, h * 0.5) });
   const f = $('#field').getBoundingClientRect(); W.resize(w, h, { x: f.left + 4, y: f.top + 16, w: f.width - 8, h: f.height - 22 });
@@ -181,8 +184,8 @@ function hud() {
   const h = $('#hint');
   const late = G.warn && performance.now() < G.warn.t;
   if (G.sel) {
-    const w = G.sel, up = b.upCost(w), e = $('[data-a=up]'); put(h, late ? G.warn.s : TOWERS[w.k].name + ' level ' + (w.l + 1) + ' of 3');
-    if (e) { put(e.querySelector('span'), up ? 'Upgrade' : 'Top level'); put(e.querySelector('b'), up || 'Max'); e.classList.toggle('poor', !up || b.gold < up); put($('[data-a=sell] b'), '+' + b.sellFor(w)); }
+    const w = G.sel; put(h, late ? G.warn.s : TOWERS[w.k].name + '.' + (skills(w) || ' ' + TOWERS[w.k].info));
+    $$('[data-up]').forEach(e => { const c = e.dataset.up, own = (w.u || '').includes(c), can = b.canUp(w, c), p = b.upCost(w, c); put(e.querySelector('b'), own ? 'Bought' : can ? p + ' gold' : 'Buy both first'); e.className = 'up' + (own ? ' own' : !can ? ' lock' : b.gold < p ? ' poor' : '') + (c === 'm' ? ' max' : ''); }); put($('[data-a=sell] b'), '+' + b.sellFor(w));
   } else put(h, ghost ? G.late ? 'You\u2019re in the next game. Watch the hearts up top' : 'Your castle fell. Watch who survives up top!' : wait > 0 ? 'Starting in ' + wait + '. Place your towers!' : G.warn && performance.now() < G.warn.t ? G.warn.s
     : G.tool ? TOWERS[G.tool].name + ': ' + TOWERS[G.tool].info : tip(b) || (b.towers.length < 2 ? 'Drag a tower onto the grass' : coming(b)));
   const fill = (e, cost) => { const q = b.dead ? 0 : Math.min(1, b.gold / cost); e.querySelector('i').style.transform = 'scaleY(' + (1 - q) + ')'; e.classList.toggle('poor', q < 1); };
@@ -191,7 +194,7 @@ function hud() {
 const KIND = { runner: 'Speedy', camo: 'Camo', brute: 'Metal', boss: 'Blimp' };
 function coming(b) { const n = b.next(); return n ? 'Round ' + n.w + ' in ' + n.s + (n.k.length ? ': ' + n.k.map(k => KIND[k]).join(', ') : '') : 'Last round! Pop everything!'; }
 // tells you what you are missing when it matters
-function tip(b) { const has = k => b.towers.some(w => w.k === k), on = k => b.mons.some(m => m.k === k); return on('camo') && !has('scout') ? 'Camo is sneaking past! You need a Scout' : on('brute') && !has('boomer') ? 'Metal! Only a Cannon can break it' : ''; }
+function tip(b) { const on = k => b.mons.some(m => m.k === k); return on('camo') && !b.towers.some(w => stats(w).camo) ? 'Camo is sneaking past! Get a Scout' : on('brute') && !b.towers.some(w => stats(w).metal) ? 'Metal! You need a Cannon to break it' : ''; }
 const warn = s => { G.warn = { s, t: performance.now() + 1600 }; sfx('no'); };
 
 /* ---------- guided first game: the battle waits until each step is done ---------- */
@@ -199,14 +202,14 @@ const STEPS = {
   1: { t: 'Balloons are coming for your castle! Drag a Cannon onto the green square.', at: () => G.goal },
   2: { t: 'Nice! Towers pop balloons by themselves. Watch!' },
   3: { t: 'Got gold? Make towers stronger. Tap your Cannon.', at: () => G.can },
-  4: { t: 'Now tap Upgrade.' },
+  4: { t: 'Each upgrade says what it does. Tap Big Bombs.' },
   5: { t: 'Want more gold? Tap Bonus wave. Pop every extra balloon and you get paid!' },
-  6: { t: 'Rounds get harder! Camo needs a Scout. Metal needs a Cannon. Good luck!' },
+  6: { t: '12 towers, all different. Camo needs a Scout, metal needs a Cannon. Good luck!' },
 };
 function coach(n) {
   if (n) G.learn = n; const s = STEPS[G.learn], el = $('#coach'); G.stepAt = performance.now();
   if (G.learn === 1) { const p = G.me.spots('boomer')[0]; G.goal = { c: p[1], r: p[2] }; G.me.gold = Math.max(G.me.gold, G.me.cost('boomer') + 20); }
-  if (G.learn === 3) { G.can = G.me.towers.find(w => w.k === 'boomer') || G.me.towers[0]; G.me.gold = Math.max(G.me.gold, G.me.upCost(G.can) + 40); }
+  if (G.learn === 3) { G.can = G.me.towers.find(w => w.k === 'boomer') || G.me.towers[0]; G.me.gold = Math.max(G.me.gold, G.me.upCost(G.can, 'a') + 40); }
   if (G.learn === 5) { G.sel = null; G.me.gold = Math.max(G.me.gold, 100); drawCards(); }
   el.hidden = !s; if (s) put(el, s.t); fit();
 }
@@ -217,11 +220,11 @@ function coachTick(now) {
   if (n === 6 && age > 7500) { mem.set('learned', true); G.learn = 0; $('#coach').hidden = true; el.hidden = true; return fit(); }
   const mid = q => { const e = $(q); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height * (e.classList.contains('card') ? 0.3 : 0.55) }; };
   let p = null; if (n === 1 && !G.drag) { const a = mid('[data-tool=boomer]'), z = W.project(G.goal.c, G.goal.r), u = Math.min(1, Math.max(0, (age % 1900) / 1100 - 0.15)), e = u * u * (3 - 2 * u); p = { x: a.x + (z.x - a.x) * e, y: a.y + (z.y - a.y) * e }; }
-  else if (n === 3) p = W.project(G.can.c, G.can.r, 0.4); else if (n === 4) p = mid('[data-a=up]'); else if (n === 5) p = mid('#bonus');
+  else if (n === 3) p = W.project(G.can.c, G.can.r, 0.4); else if (n === 4) p = mid('[data-up=a]'); else if (n === 5) p = mid('#bonus');
   el.hidden = !p; if (p) el.style.transform = `translate(${p.x - 16}px,${p.y + (n === 1 ? 0 : Math.sin(now / 160) * 5)}px)`;
 }
 // while a step is waiting, only the thing it asks for works
-function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || d.a === 'quit') return true; return n === 1 ? d.tool === 'boomer' || field : n === 3 ? field : n === 4 ? d.a === 'up' : d.a === 'bonus'; }
+function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || d.a === 'quit') return true; return n === 1 ? d.tool === 'boomer' || field : n === 3 ? field : n === 4 ? d.up === 'a' : d.a === 'bonus'; }
 
 function step() {
   const sims = [G.slot, ...Object.keys(G.ai).map(Number)];
@@ -277,7 +280,7 @@ function loop(now) {
     else if (!G.said || now > G.said) { const m = G.news.shift(); put($('#news'), m ? m.t : ''); G.said = m ? now + m.s * 1000 : 0; }
   }
 }
-const SND = { pop: 'pop', boomer: 'boom', zapper: 'zap', frosty: 'ice', ouch: 'ouch' };
+const SND = { pop: 'pop', boomer: 'boom', zapper: 'zap', frosty: 'ice', laser: 'laser', sniper: 'snipe', tack: 'tick', poison: 'glub', fan: 'whoosh', ouch: 'ouch' };
 function heard(f) { if (f.k === 'bonus') { say(f.ok ? 'Bonus cleared! +' + f.n + ' gold' : 'One got through. No bonus', 3); sfx(f.ok ? 'up' : 'no'); return; } if (f.k === 'round') { say('Round ' + f.w + '! +' + f.bonus + ' gold', 2.5); if (NEWS[f.w]) say(NEWS[f.w], 7); sfx(NEWS[f.w] ? 'alarm' : 'coin'); return; } if (SND[f.k]) sfx(SND[f.k]); }
 
 /* drag a card onto the map, or tap a card and then tap the map */
@@ -308,9 +311,9 @@ addEventListener('pointerdown', e => {
     case 'quit': if (!G.quit) { G.quit = performance.now() + 2500; return hud(); } W.setGhost(null); return G.online ? leave() : home();
   }
   if (!G) return; const b = G.me, field = !el && e.target.id !== 'coach' && !e.target.closest('#tray,#top'); if (!allowed(d, field)) return;
-  if (d.a === 'bonus') { if (b.bonus()) { sfx('alarm'); say('Bonus wave! Pop them all', 3); if (G.learn === 5) coach(6); } else warn(b.ch ? 'Pop this bonus wave first' : !b.wave ? 'Wait for round 1' : 'One bonus wave per round'); }
+  if (d.a === 'bonus') { if (b.bonus()) { sfx('alarm'); say('Pop them all!', 3); if (G.learn === 5) coach(6); } else warn(b.ch ? 'Pop this bonus wave first' : !b.wave ? 'Wait for round 1' : 'One bonus wave per round'); }
   else if (d.tool) { if (b.dead) return; G.sel = null; const same = G.tool === d.tool; G.tool = d.tool; G.drag = { k: d.tool, id: e.pointerId, x: e.clientX, y: e.clientY, same, over: null }; }
-  else if (d.a === 'up') { if (b.upgrade(G.sel)) { sfx('up'); if (G.learn === 4) coach(5); } else if (b.upCost(G.sel)) warn('Not enough gold yet'); }
+  else if (d.up) { const w = G.sel, c = d.up; if (b.upgrade(w, c)) { sfx('up'); say(TOWERS[w.k].up[c].n + '!', 1.5); if (G.learn === 4) coach(5); } else if (b.canUp(w, c)) warn('Not enough gold yet'); else if (!(w.u || '').includes(c)) warn('Buy both upgrades above first'); }
   else if (d.a === 'sell') { b.sell(G.sel); G.sel = null; sfx('coin'); drawCards(); }
   else if (d.a === 'close') { G.sel = null; drawCards(); }
   else if (field && !b.dead) {
