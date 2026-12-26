@@ -48,7 +48,7 @@ export const MONSTERS = {
 };
 // solo goals; online rooms play medium until one castle is left
 export const LEVELS = {
-  easy: { name: 'Easy', goal: 20, hp: 0.85, gold: 140, pay: 1.12 },
+  easy: { name: 'Easy', goal: 20, hp: 0.92, gold: 140, pay: 1.1 },
   medium: { name: 'Medium', goal: 25, hp: 1, gold: 110, pay: 1 },
   hard: { name: 'Hard', goal: 30, hp: 1.08, gold: 120, pay: 1.02 },
 };

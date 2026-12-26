@@ -183,7 +183,7 @@ function drawCards() {
   el.innerHTML = w ? `<div class="ups">${'ab'.split('').map(c => upBtn(w, c)).join('')}</div><div class="ups last">${upBtn(w, 'm')}<button class="act red" data-a="sell"><span>Sell</span><b></b></button><button class="act grey" data-a="close"><span>Close</span></button></div>`
     : Object.keys(TOWERS).map(k => card(k, TOWERS[k].name, 'data-tool')).join('');
 }
-function say(t, s = 3) { if (t.length > 27) { G.warn = { s: t, t: performance.now() + s * 1000 }; return; } G.news.push({ t, s }); if (G.news.length > 3) G.news.splice(1, 1); }
+function say(t, s = 3) { if (t.length > 27) { G.warn = { s: t, t: performance.now() + s * 1000 }; return; } if (s <= 1.5) { G.news = []; G.said = 0; } G.news.push({ t, s }); if (G.news.length > 3) G.news.splice(1, 1); }
 function fit() {
   if (!W) return; const w = innerWidth, h = innerHeight; if (!G) return W.resize(w, h, { x: Math.max(6, w / 2 - 260), y: 120, w: Math.min(w - 12, 520), h: Math.max(200, h * 0.5) });
   const f = $('#field').getBoundingClientRect(); W.resize(w, h, { x: f.left + 4, y: f.top + 16, w: f.width - 8, h: f.height - 22 });
@@ -205,7 +205,7 @@ function hud() {
   $$('[data-tool]').forEach(e => { const k = e.dataset.tool, c = b.cost(k); put(e.querySelector('b'), c); fill(e, c); e.classList.toggle('on', G.tool === k); });
 }
 const KIND = { runner: 'Speedy', camo: 'Camo', brute: 'Metal', boss: 'Blimp' };
-function coming(b) { const n = b.next(); return n ? 'Round ' + n.w + ' in ' + n.s + (n.k.length ? ': ' + n.k.map(k => KIND[k]).join(', ') : '') : 'Last round! Pop everything!'; }
+function coming(b) { const n = b.next(); return n ? 'Next round in ' + n.s + (n.k.length ? ': ' + n.k.map(k => KIND[k]).join(', ') : '') : 'Last round! Pop everything!'; }
 // tells you what you are missing when it matters
 function tip(b) { const on = k => b.mons.some(m => m.k === k); return on('camo') && !b.towers.some(w => stats(w).camo) ? 'Camo is sneaking past! Get a Scout' : on('brute') && !b.towers.some(w => stats(w).metal) ? 'Metal! You need a Cannon to break it' : ''; }
 const warn = s => { G.warn = { s, t: performance.now() + 1600 }; sfx('no'); };

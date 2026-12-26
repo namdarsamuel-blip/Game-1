@@ -9,3 +9,4 @@
 @media(max-height:600px){.lvl{height:46px}.places button{height:50px!important}.bigstars .star{width:42px;height:42px}.bigstars .star:nth-child(2){width:52px;height:52px}}
 .row.fast #bonus{flex-direction:column;gap:0;font-size:17px;line-height:1.08}.row.fast #bonus b{font-size:16px}.row.fast{height:44px}
 .card i{opacity:.68}
+.card span{z-index:3}
