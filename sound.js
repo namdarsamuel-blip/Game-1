@@ -1,0 +1,17 @@
+/* Little sounds made in code. Phones only allow sound after the first tap. */
+let ac = null, on = true, last = {};
+export const setSound = v => { on = v; };
+export function wake() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
+function tone(f, to, len, type = 'sine', vol = 0.12, at = 0) { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02); }
+function noise(len, freq, vol) { const n = Math.floor(ac.sampleRate * len), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol; s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start(); }
+const S = {
+  pop: () => { tone(500 + Math.random() * 500, 140, 0.07, 'triangle', 0.13); noise(0.04, 5000, 0.08); },
+  boom: () => { tone(130, 40, 0.22, 'sine', 0.2); noise(0.18, 900, 0.16); },
+  zap: () => tone(1300, 180, 0.11, 'sawtooth', 0.045), ice: () => tone(1700, 2500, 0.08, 'sine', 0.035),
+  build: () => { tone(200, 90, 0.12, 'square', 0.07); noise(0.08, 1600, 0.12); }, up: () => [523, 659, 784].forEach((f, i) => tone(f, f, 0.14, 'triangle', 0.11, i * 0.07)),
+  send: () => tone(260, 620, 0.2, 'triangle', 0.12), coin: () => { tone(990, 990, 0.07, 'square', 0.045); tone(1320, 1320, 0.14, 'square', 0.045, 0.07); },
+  ouch: () => { tone(320, 70, 0.35, 'sawtooth', 0.12); noise(0.2, 700, 0.18); }, alarm: () => { tone(440, 440, 0.12, 'square', 0.06); tone(330, 330, 0.18, 'square', 0.06, 0.14); }, no: () => tone(170, 130, 0.12, 'square', 0.06),
+  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.13, i * 0.12)), lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, f * 0.97, 0.3, 'triangle', 0.12, i * 0.2)),
+};
+const GAP = { pop: 45, boom: 90, zap: 90, ice: 120, ouch: 200 };
+export function play(k) { if (!on || !ac || ac.state !== 'running' || document.hidden) return; const n = performance.now(); if (n - (last[k] || 0) < (GAP[k] || 0)) return; last[k] = n; try { S[k](); } catch {} }

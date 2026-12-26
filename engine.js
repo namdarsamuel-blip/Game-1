@@ -6,26 +6,26 @@ export const MAPS = [
   [[1, -1], [1, 6], [5, 6], [5, 1], [3, 1], [3, 4]],
 ];
 export const TOWERS = {
-  popper: { name: 'Popper', cost: 50, dmg: 5, rate: 2.4, range: 1.9 },
-  boomer: { name: 'Boomer', cost: 110, dmg: 11, rate: 0.9, range: 1.9, splash: 0.9 },
-  frosty: { name: 'Frosty', cost: 80, dmg: 3, rate: 1.2, range: 1.8, splash: 0.8, slow: 0.5 },
-  zapper: { name: 'Zapper', cost: 170, dmg: 52, rate: 0.55, range: 3.4 },
-  goldie: { name: 'Goldie', cost: 100, pay: 7 },
+  popper: { name: 'Dart', info: 'Fast shots, one balloon at a time', cost: 50, dmg: 5, rate: 2.4, range: 1.9 },
+  boomer: { name: 'Cannon', info: 'Big blast that hits whole groups', cost: 110, dmg: 11, rate: 0.9, range: 1.9, splash: 0.9 },
+  frosty: { name: 'Ice', info: 'Slows balloons down', cost: 80, dmg: 3, rate: 1.2, range: 1.8, splash: 0.8, slow: 0.5 },
+  zapper: { name: 'Zap', info: 'Huge hits from far away', cost: 170, dmg: 52, rate: 0.55, range: 3.4 },
+  goldie: { name: 'Bank', info: 'Makes you extra gold', cost: 100, pay: 7 },
 };
 export const MONSTERS = {
-  goo: { name: 'Goo', cost: 30, inc: 4, pack: 4, hp: 20, spd: 0.9, hurt: 1, from: 0 },
-  runner: { name: 'Runner', cost: 50, inc: 6, pack: 3, hp: 26, spd: 1.7, hurt: 1, from: 15 },
-  brute: { name: 'Brute', cost: 120, inc: 15, pack: 1, hp: 170, spd: 0.65, hurt: 3, from: 30 },
-  boss: { name: 'Boss', cost: 350, inc: 44, pack: 1, hp: 750, spd: 0.5, hurt: 8, from: 100 },
-  jam: { name: 'Jam', cost: 90, inc: 0, from: 30 },
+  goo: { name: 'Pack', info: '4 basic balloons', cost: 30, inc: 4, pack: 4, hp: 20, spd: 0.9, hurt: 1, from: 0 },
+  runner: { name: 'Speedy', info: '3 fast balloons', cost: 50, inc: 6, pack: 3, hp: 26, spd: 1.7, hurt: 1, from: 15 },
+  brute: { name: 'Tank', info: '1 tough balloon, breaks 3 hearts', cost: 120, inc: 15, pack: 1, hp: 170, spd: 0.65, hurt: 3, from: 30 },
+  boss: { name: 'Blimp', info: '1 giant, breaks 8 hearts', cost: 350, inc: 44, pack: 1, hp: 750, spd: 0.5, hurt: 8, from: 100 },
+  jam: { name: 'Freeze', info: 'Freezes their towers for 4 seconds', cost: 90, inc: 0, from: 30 },
 };
 export const TWISTS = [
-  { name: 'Gold Rush', text: 'Payday is 50% bigger', pay: 1.5 },
-  { name: 'Speed Day', text: 'Monsters move faster', spd: 1.25 },
+  { name: 'Gold Rush', text: 'Everyone earns 50% more gold', pay: 1.5 },
+  { name: 'Speed Day', text: 'Balloons move faster', spd: 1.25 },
   { name: 'Eagle Eyes', text: 'Towers see farther', range: 1.2 },
   { name: 'Glass Castle', text: 'Everyone has only 12 hearts', lives: 12 },
   { name: 'Big Sale', text: 'Towers cost 25% less', cost: 0.75 },
-  { name: 'Big Heads', text: 'Monsters are tougher', hp: 1.3 },
+  { name: 'Tough Rubber', text: 'Balloons are tougher', hp: 1.3 },
 ];
 const LV = [1, 2.1, 4.4], UP = [1.1, 2.4], JAM = 4;
 
@@ -41,8 +41,18 @@ export class Board {
       this.seg.push({ a, b, dx: Math.sign(c - a), dy: Math.sign(d - b), n, at: this.len }); this.len += n;
       for (let k = 0; k <= n; k++) this.road.add((a + Math.sign(c - a) * k) + ',' + (b + Math.sign(d - b) * k));
     }
-    this.tick = 0; this.lives = this.tw.lives || 20; this.gold = 200; this.inc = 40; this.wave = 0;
+    this.tick = 0; this.lives = this.tw.lives || 20; this.gold = 150; this.inc = 40; this.wave = 0;
     this.towers = []; this.mons = []; this.queue = []; this.jam = 0; this.evs = []; this.fx = []; this.news = []; this.uid = 1; this.dead = false; this.kills = 0;
+    const [, c, r] = this.spots('popper')[0]; this.towers.push({ k: 'popper', c, r, l: 0, cd: 0, a: Math.PI / 2 }); // everyone starts with one tower
+  }
+  // best free squares for a tower, best first
+  spots(k) {
+    const out = [], R = this.range({ k, l: 0 });
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (this.free(c, r)) {
+      let n = 0; for (let d = 0; d < this.len; d += 0.5) { const p = this.pos(d); if ((p.x - c - 0.5) ** 2 + (p.y - r - 0.5) ** 2 <= R * R) n++; }
+      out.push([k === 'goldie' ? -n : n, c, r]);
+    }
+    return out.sort((x, y) => y[0] - x[0]);
   }
   get t() { return this.tick * DT; }
   pos(d) {
@@ -79,7 +89,7 @@ export class Board {
   step() {
     if (this.dead) { this.tick++; return; }
     this.tick++; const t = this.t;
-    if (this.tick % (PAY / DT) === 0) { const p = this.payday(); this.gold += p; this.fx.push({ k: 'pay', n: p, t }); }
+    this.gold += this.payday() / PAY * DT;
     if (this.tick % (WAVE / DT) === 60) {
       const w = ++this.wave;
       this.spawn('goo', 4 + Math.floor(w * 0.5), -1);
@@ -95,7 +105,7 @@ export class Board {
     for (const m of this.mons) {
       m.d += MONSTERS[m.k].spd * (this.tw.spd || 1) * (m.cold > t ? 0.5 : 1) * DT; m.p = this.pos(m.d);
       if (m.d >= this.len) {
-        m.gone = true; const h = MONSTERS[m.k].hurt; this.lives = Math.max(0, this.lives - h); this.fx.push({ k: 'ouch', t });
+        m.gone = true; const h = MONSTERS[m.k].hurt; this.lives = Math.max(0, this.lives - h); this.fx.push({ k: 'ouch', n: h, t });
         if (m.src >= 0) this.evs.push({ to: m.src, k: 'loot', n: h * 12 });
         if (!this.lives) { this.dead = true; this.mons = []; this.queue = []; return; }
       }
@@ -132,14 +142,6 @@ export class Board {
 /* Bots: pick something to want, save up for it, buy it. */
 export class Bot {
   constructor(board, skill) { this.b = board; this.next = 1; this.want = null; this.skill = skill; this.low = board.lives; }
-  spots(k) {
-    const b = this.b, out = [], R = b.range({ k, l: 0 });
-    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (b.free(c, r)) {
-      let n = 0; for (let d = 0; d < b.len; d += 0.5) { const p = b.pos(d); if ((p.x - c - 0.5) ** 2 + (p.y - r - 0.5) ** 2 <= R * R) n++; }
-      out.push([k === 'goldie' ? -n : n, c, r]);
-    }
-    return out.sort((x, y) => y[0] - x[0]);
-  }
   pick() {
     const b = this.b, R = Math.random, scared = b.lives < this.low || b.mons.some(m => m.d > b.len * 0.65); this.low = b.lives;
     const guns = b.towers.filter(w => w.k !== 'goldie'), gold = b.towers.length - guns.length;
@@ -154,7 +156,7 @@ export class Bot {
     const b = this.b; if (b.dead || b.t < this.next) return;
     this.next = b.t + (0.8 + Math.random()) * this.skill;
     const w = this.want || (this.want = this.pick()); let ok = false;
-    if (w.k) { const s = this.spots(w.k); if (!s.length) ok = true; else if (b.gold >= b.cost(w.k)) { const [, c, r] = s[Math.floor(Math.random() * Math.min(4, s.length))]; ok = b.build(w.k, c, r); } }
+    if (w.k) { const s = b.spots(w.k); if (!s.length) ok = true; else if (b.gold >= b.cost(w.k)) { const [, c, r] = s[Math.floor(Math.random() * Math.min(4, s.length))]; ok = b.build(w.k, c, r); } }
     else if (w.up) ok = !b.towers.includes(w.up) || w.up.l >= 2 || b.upgrade(w.up);
     else ok = !foes.length || b.send(w.send, foes[Math.floor(Math.random() * foes.length)]);
     if (ok || Math.random() < 0.04) this.want = null;

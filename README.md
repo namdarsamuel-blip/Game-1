@@ -1,14 +1,16 @@
 # Tower Wars
 
-A phone tower defense battle. Build towers, send monsters at your friends, last castle standing wins.
+A 3D phone tower defense battle. Pop balloons with towers, send balloons at your friends, last castle standing wins.
 
 Live at https://sam-game-1.vercel.app (every push to `main` deploys). Plain HTML, CSS and JavaScript, no build step.
 
 | File | What it does |
 | --- | --- |
 | `engine.js` | All rules, prices, maps, twists and the bots |
-| `art.js` | All drawings, made in code |
-| `app.js` | Screens, taps and the game loop |
+| `world.js` | The 3D battlefield, all models made in code |
+| `sound.js` | Sounds made in code |
+| `three.js` | three.js 0.188 (MIT), only the parts the game uses |
+| `app.js` | Screens, taps, the guided first game and the game loop |
 | `net.js` | Calls to the server |
 | `config.js` | Supabase address and publishable key, for online play |
 
