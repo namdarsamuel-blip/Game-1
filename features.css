@@ -47,7 +47,7 @@
 /* ==== battle: always sideways. towers on the left, both sides in the middle, balloons on the right ==== */
 .battle{overflow:hidden}
 .battle #app{position:fixed;left:0;top:0;width:var(--w);height:var(--hh);max-width:none;margin:0;--p:calc(var(--k)*5px);padding:var(--p) calc(env(safe-area-inset-right,0px) + var(--p)) calc(env(safe-area-inset-bottom,0px) + var(--p)) calc(env(safe-area-inset-left,0px) + var(--p));display:grid;gap:var(--p);grid-template-columns:calc(var(--k)*88px) minmax(0,1fr) calc(var(--k)*124px);grid-template-rows:calc(var(--k)*44px) minmax(0,1fr) calc(var(--k)*62px)}
-.battle.rot #app{padding:calc(env(safe-area-inset-right,0px) + var(--p)) calc(env(safe-area-inset-bottom,0px) + var(--p)) var(--p) calc(env(safe-area-inset-top,0px) + var(--p))}
+.battle.rot #app{padding:calc(env(safe-area-inset-right,0px) + var(--p)) calc(min(env(safe-area-inset-bottom,0px),14px) + var(--p)) var(--p) calc(env(safe-area-inset-top,0px) + var(--p))}
 .battle.rot #app,.battle.rot #cv{transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
 .battle #cv{position:fixed;left:0;top:0;right:auto;bottom:auto;width:var(--w);height:var(--hh)}
 .battle #turn{display:none!important}
@@ -101,3 +101,15 @@
 .pair.three{grid-template-columns:repeat(3,1fr)}.pair.three button{padding:0 2px;font-size:19px;white-space:nowrap}
 .qr{height:calc(42px*6 + 5px*5);display:flex;align-items:center;justify-content:center}.qr svg{height:100%;aspect-ratio:1;border-radius:14px}
 @media(max-height:640px){.qr{height:calc(35px*6 + 4px*5)}.pair.three button{font-size:17px}}
+
+/* ==== Greek hero cards ==== */
+#tools .card span{left:calc(var(--k)*24px);right:calc(var(--k)*3px);text-align:center}
+#tools .card img{margin-left:calc(var(--k)*-5px);width:calc(var(--k)*42px);height:calc(var(--k)*44px);margin-top:calc(var(--k)*-22px)}
+#tools .card b{right:calc(var(--k)*3px)}
+#sends .card.send.shut img{left:calc(var(--k)*-7px)}#sends .card.send.shut b,#sends .card.send.shut u{left:calc(var(--k)*16px);right:calc(var(--k)*3px)}#sends .card.send.shut b{font-size:calc(var(--k)*11px);letter-spacing:-.02em}
+.battle .mod{letter-spacing:-.01em}.battle .mod small{font-size:calc(var(--k)*11.5px)}
+.cards.all{grid-template-columns:repeat(5,1fr);height:calc(var(--h)*4 + 12px)}.cards.all .card img{top:0}
+.card[data-tool=mage],.card[data-tool=frosty],.card[data-tool=zapper],.card[data-tool=laser],.card[data-tool=poison],.card[data-tool=shadow]{--a:#d9b8ff;--b:#6d3fd0}
+.card[data-tool=argo],.card[data-tool=trident]{--a:#a8e6ff;--b:#1c7fd0}.card[data-tool=titan]{--a:#ffe88a;--b:#d98a10}
+.cards.all .card img{width:60px!important;height:60px!important;margin-left:-30px!important;top:-3px!important}@media(min-height:720px){.cards.all .card img{width:74px!important;height:74px!important;margin-left:-37px!important}}@media(max-height:600px){.cards.all .card img{width:52px!important;height:52px!important;margin-left:-26px!important}}
+.cards.all .card img[data-low]{width:46px!important;height:46px!important;margin-left:-23px!important;top:-3px!important}
