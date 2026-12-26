@@ -29,8 +29,8 @@ export const MONSTERS = {
 for (const k in MONSTERS) { const m = MONSTERS[k]; m.layers = m.hp + m.kids.reduce((s, c) => s + MONSTERS[c].layers, 0); }
 // what you can send: kind, how many, unlock round, price, income change
 export const SENDS = [
-  ['red', 8, 1, 25, 1], ['orange', 7, 1, 32, 1.3], ['yellow', 6, 2, 42, 1.7], ['green', 5, 4, 60, 2.4], ['blue', 5, 6, 80, 3.1], ['soot', 3, 8, 100, 3.8], ['frost', 3, 9, 110, 4.2],
-  ['metal', 2, 10, 125, 4.6], ['stripe', 3, 11, 180, 5.6], ['prism', 2, 12, 280, 6], ['stone', 2, 14, 600, 0], ['blimp', 1, 16, 1500, -25], ['warship', 1, 19, 3800, -120], ['colossus', 1, 23, 10000, -450],
+  ['red', 8, 1, 25, 1], ['orange', 7, 1, 32, 1.3], ['yellow', 6, 2, 42, 1.7], ['green', 5, 4, 60, 3], ['blue', 5, 6, 80, 3.9], ['soot', 3, 8, 100, 4.7], ['frost', 3, 9, 110, 5.2],
+  ['metal', 2, 10, 125, 5.8], ['stripe', 3, 11, 180, 7], ['prism', 2, 12, 280, 9], ['stone', 2, 14, 600, 0], ['blimp', 1, 16, 1500, -25], ['warship', 1, 19, 3800, -120], ['colossus', 1, 23, 10000, -450],
 ].map(([k, n, from, cost, eco]) => ({ k, n, from, cost, eco }));
 export const MODS = { r: { name: 'Regrow', from: 8, x: 1.6 }, c: { name: 'Camo', from: 12, x: 2.2 } };
 // the shared rounds: kind, how many, plus c for camo and r for regrow
@@ -40,7 +40,7 @@ const ROUNDS = ['', 'red:12', 'red:14 orange:6', 'orange:16', 'orange:12 yellow:
 export function roundOf(n) { if (n < ROUNDS.length) return ROUNDS[n]; const x = n - 29; return [['warship', 3 + x * 2, ''], ['stone', 14 + x * 4, 'c'], ...(n % 2 === 0 ? [['colossus', Math.ceil(x / 2), '']] : [])]; }
 // everything gets tougher late so battles always end
 export const tough = n => n < 22 ? 1 : 1 + (n - 21) * 0.18;
-export const NEWS = { 9: 'Soot is next! Bombs can\u2019t hurt it', 11: 'Camo is next! Can you see it?', 12: 'Metal is next! Darts bounce off', 18: 'Stone is next! 10 hits to crack', 20: 'First Blimp is next!' };
+export const NEWS = { 8: 'Soot can be sent now! Bombs can\u2019t hurt it', 10: 'Metal can be sent now! Darts bounce off', 11: 'Camo round! Can your towers see it?', 14: 'Stone can be sent now! 10 hits to crack', 16: 'Blimps can be sent now! Get big damage', 20: 'Blimp round! Hit it with everything', 23: 'Colossus can be sent now. Good luck!' };
 const ORDER = {};
 
 export class Board {
@@ -100,13 +100,13 @@ export class Board {
   recv(kind, src, n) { if (this.dead) return; const [k, mod = ''] = kind.split('_'); if (!MONSTERS[k]) return; let at = this.t; for (const q of this.queue) if (q.src === src) at = Math.max(at, q.at); const gap = { red: 0.16, orange: 0.16, yellow: 0.16 }[k] || (MONSTERS[k].big ? 1 : 0.28); for (let i = 0; i < Math.min(n, 12); i++) this.queue.push({ k, mod, src, at: at + (i + 1) * gap }); }
   next() { const w = this.wave + 1, at = FIRST + (w - 1) * (WAVE / DT); return { w, s: Math.max(0, Math.ceil((at - this.tick) * DT)), k: roundOf(w) }; }
   /* balloons */
-  add(k, d, camo, regrow, src, top, hurt = 0) {
-    const M = MONSTERS[k], hp = M.hp > 1 ? M.hp * tough(this.wave) : 1; if (hurt >= hp) { this.pop({ k, d, camo, regrow, src, top, hp: hp - hurt }, null); return; }
+  add(k, d, camo, regrow, src, top, hurt = 0, w = null) {
+    const M = MONSTERS[k], hp = M.hp > 1 ? M.hp * tough(this.wave) : 1; if (hurt >= hp) { this.pop({ k, d, camo, regrow, src, top, hp: hp - hurt }, w); return; }
     this.mons.push({ id: this.uid++, k, src, hp: hp - hurt, max: hp, d: Math.max(0, d), camo, regrow, top: top || k, grow: this.t + 3, cold: 0, toxT: 0, stunT: 0, p: this.pos(Math.max(0, d)) });
   }
   pop(m, w) {
     m.gone = true; const over = -m.hp, M = MONSTERS[m.k]; this.kills++; if (w) w.p = (w.p || 0) + 1; if (this.fx.length < 260) { const p = m.p || this.pos(Math.max(0, m.d)); this.fx.push({ k: 'pop', m: m.k, x: p.x, y: p.y, t: this.t }); }
-    const kids = this.wave > 30 && !M.big ? M.kids.slice(0, 1) : M.kids; kids.forEach((c, i) => this.add(c, m.d - i * (M.big ? 0.4 : 0.16), m.camo && !M.big, m.regrow, m.src, m.regrow ? m.top : null, MONSTERS[c].big ? 0 : over));
+    const kids = this.wave > 30 && !M.big ? M.kids.slice(0, 1) : M.kids; kids.forEach((c, i) => this.add(c, m.d - i * (M.big ? 0.4 : 0.16), m.camo && !M.big, m.regrow, m.src, m.regrow ? m.top : null, MONSTERS[c].big ? 0 : over, w));
     if (m.cold > this.t) for (const q of this.mons.slice(-kids.length)) if (kids.length && !MONSTERS[q.k].big) { q.cold = Math.min(m.cold, this.t + 0.8); q.slow = m.slow; }
   }
   hit(m, S, w) {
@@ -164,22 +164,24 @@ export class Board {
 }
 
 /* Bots: grow income early, keep enough defense for what is coming, answer camo and metal, then attack. */
-export const KITS = [['popper', 'boomer', 'shadow', 'goldie', 'mage', 'titan'], ['tack', 'boomer', 'shadow', 'banner', 'zapper', 'titan'], ['popper', 'frosty', 'mage', 'laser', 'goldie', 'boomer'], ['blade', 'sniper', 'shadow', 'mortar', 'zapper', 'goldie']];
+export const KITS = [['popper', 'boomer', 'shadow', 'goldie', 'mage', 'titan'], ['tack', 'laser', 'shadow', 'banner', 'zapper', 'boomer'], ['popper', 'plane', 'mage', 'laser', 'goldie', 'zapper'], ['blade', 'sniper', 'shadow', 'mortar', 'zapper', 'goldie']];
 const power = w => { const S = stats(w); if (!S.rate) return 0; const crowd = S.mine ? 3 : Math.min(S.pierce, 9) ** 0.75; return ((S.dmg || 0) + (S.tox || 0) * 1.5 + (S.slow ? 0.35 : 0) + (S.push ? 0.3 : 0)) * S.rate * crowd * S.shots * (S.big > 1 ? 1.5 : 1) * Math.min(1.25, S.range / 2); };
-const need = n => 1.1 + n * 0.7 + n * n * 0.24 + (n > 15 ? (n - 15) ** 2 * 1.6 : 0);
+const need = n => 1.1 + n * 0.7 + n * n * 0.24 + (n > 15 ? (n - 15) ** 2 * 2.2 : 0);
 export class Bot {
   constructor(board, skill = 1) { this.b = board; this.next = 2; this.skill = skill; board.kit = KITS[Math.floor(Math.random() * KITS.length)]; }
   think(foes) {
-    const b = this.b; if (b.dead || b.t < this.next) return; this.next = b.t + (0.5 + Math.random() * 0.7) / Math.max(0.35, this.skill); const n = b.wave + 1, T = b.towers, have = T.reduce((s, w) => s + power(w) * w.fast, 0), want = need(n + 1) * (0.75 + this.skill * 0.35);
-    const camo = T.some(w => stats(w).camo && stats(w).rate || w.sight), metal = T.some(w => stats(w).kind !== 'sharp' && stats(w).kind !== 'ice' && (stats(w).dmg || stats(w).tox) || w.melt), hurt = b.lives < (this.low ?? b.lives); this.low = b.lives;
-    if (have < want || hurt || n >= 9 && !camo || n >= 11 && !metal) { this.defend(n, camo, metal); if (have < want * 0.8 || hurt) return; }
+    const b = this.b; if (b.dead || b.t < this.next) return; this.next = b.t + (0.5 + Math.random() * 0.7) / Math.max(0.35, this.skill); const n = b.wave + 1, T = b.towers, sum = f => T.reduce((s, w) => s + (f(w) ? power(w) * w.fast : 0), 0), have = sum(() => 1);
+    // looks at what is really on its road, and wants a fair share of power that can see camo and break metal
+    let road = 0, cam = 0, met = 0; for (const l of [b.mons, b.queue]) for (const m of l) { const x = MONSTERS[m.k].layers; road += x; if (m.camo || m.mod && m.mod.includes('c')) cam += x; if (m.k === 'metal') met += x; }
+    const want = Math.max(need(n + 1) * (0.75 + this.skill * 0.35), road * 0.12 * this.skill), share = Math.min(0.5, (n - 8) * 0.12) * Math.min(1, this.skill), camo = sum(w => stats(w).camo || w.sight) >= Math.max(1, have * share, cam * 0.12 * this.skill), metal = sum(w => w.melt || !['sharp', 'ice'].includes(stats(w).kind)) >= Math.max(1, have * share, met * 0.12 * this.skill), hurt = b.lives < (this.low ?? b.lives); this.low = b.lives;
+    if (have < want || hurt || n >= 8 && !camo || n >= 9 && !metal) { this.defend(n, camo, metal); if (have < want * 0.85 || hurt || cam && !camo) return; }
     const bank = b.kit.includes('goldie') && T.filter(w => w.k === 'goldie'); if (bank && n > 2 && n < 15 && bank.length < 2 + this.skill && b.gold >= 1000) { const s = b.spots('goldie')[0]; if (s) return void b.build('goldie', s[1], s[2]); }
     if (!foes.length) return; const to = foes[Math.floor(Math.random() * foes.length)], open = b.unlocked(), eco = open.filter(s => s.eco > 0), rich = b.gold > 2600 + n * 120, big = open.filter(s => s.eco <= 0 && b.gold > s.cost * 1.6);
     if (rich && big.length && Math.random() < 0.5 * this.skill) return void b.send(big[big.length - 1], to); if (n < 17 && eco.length && Math.random() < 0.55 + this.skill * 0.4) { const s = eco[Math.max(0, eco.length - 1 - Math.floor(Math.random() * 3))]; b.send(s, to, b.modOk('c') && Math.random() < 0.12 ? 'c' : ''); }
   }
   defend(n, camo, metal) {
     const b = this.b, o = [], late = n > 8; for (const w of b.towers) for (const p of 'AB') { const s = b.step1(w, p); if (s.max || s.lock) continue; const v = { ...w, [p]: s.n }, S = stats(v), q = (power(v) - power(w)) * 1.15 + (!camo && n >= 8 && S.camo && !stats(w).camo ? 6 : 0) + (!metal && n >= 9 && S.kind !== 'sharp' && stats(w).kind === 'sharp' ? 6 : 0) + 0.02; o.push([q / (s.cost + 60), s.cost, () => b.upgrade(w, p)]); }
-    for (const k of b.kit) { const T = TOWERS[k]; if (k === 'goldie' || k === 'titan' && b.gold < 5000 || k === 'banner' && b.towers.length < 5) continue; const s = b.spots(k)[Math.floor(Math.random() * 2)]; if (!s) continue; const v = { k, A: 0, B: 0 }, S = stats(v), q = k === 'banner' ? 2.5 : power(v) + (!camo && n >= 8 && S.camo ? 6 : 0) + (!metal && n >= 9 && (S.kind === 'blast' || S.kind === 'any') && S.dmg ? 6 : 0); o.push([q / (T.cost + 60) * (late && b.towers.length > 9 ? 0.5 : 1), T.cost, () => b.build(k, s[1], s[2])]); }
+    for (const k of b.kit) { const T = TOWERS[k]; if (k === 'goldie' || k === 'titan' && b.gold < 5000 || k === 'banner' && b.towers.length < 5) continue; const s = b.spots(k)[Math.floor(Math.random() * 2)]; if (!s) continue; const v = { k, A: 0, B: 0 }, S = stats(v), q = k === 'banner' ? 2.5 : power(v) + (!camo && n >= 8 && S.camo ? 6 : 0) + (!metal && n >= 9 && (S.kind === 'blast' || S.kind === 'any') && S.dmg ? 6 : 0); o.push([q / (T.cost + 60) * 0.75 ** b.towers.filter(w => w.k === k).length, T.cost, () => b.build(k, s[1], s[2])]); }
     o.sort((x, y) => y[0] - x[0]); for (const [, c, go] of o.slice(0, 3)) if (b.gold >= c) { go(); return; }
   }
 }

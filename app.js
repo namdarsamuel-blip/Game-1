@@ -51,12 +51,12 @@ function kitScreen(back) {
     <button class="big green" data-a="kitdone"${left ? ' disabled' : ''}>${left ? 'Pick ' + left + ' more' : 'Done'}</button></div></div>`;
 }
 /* ---------- every balloon and how to beat it ---------- */
-const GUIDE = [['blue', 'Red to blue. 1 to 5 layers, faster each time'], ['soot', 'Bombs can\u2019t hurt it. Use darts or magic'], ['frost', 'Ice can\u2019t freeze it. Anything else works'], ['metal', 'Darts bounce off. Use a Cannon or Zap'], ['stripe', 'Bombs and ice both fail. Use darts'], ['prism', 'Fast, with 2 Stripes hiding inside'], ['stone', 'Takes 10 hits to crack. Use big damage'], ['camo', 'Invisible! Get Shadow or a camo upgrade'], ['regrow', 'Grows its layers back. Pop it quickly'], ['blimp', '200 hits, then 4 Stones fly out'], ['warship', '700 hits, then 4 Blimps fly out'], ['colossus', '4,000 hits, then 3 Warships. Good luck']];
+const GUIDE = [['blue', 'Red to blue. 1 to 5 layers, faster each time'], ['soot', 'Bombs can\u2019t hurt it. Use darts or magic'], ['frost', 'Ice can\u2019t freeze it. Anything else works'], ['metal', 'Darts bounce off. Soot hides inside'], ['stripe', 'Bombs and ice both fail. Use darts'], ['prism', 'Fast, with 2 Stripes hiding inside'], ['stone', 'Takes 10 hits to crack. Use big damage'], ['camo', 'Most towers can\u2019t see it. Get Shadow'], ['regrow', 'Grows its layers back. Pop it quickly'], ['blimp', '200 hits, then 4 Stones fly out'], ['warship', '700 hits, then 4 Blimps fly out'], ['colossus', '4,000 hits, then 3 Warships. Good luck']];
 function guide() {
   app.innerHTML = `<div class="home guide"><div class="box"><h2>Balloon guide</h2><div class="glist">${GUIDE.map(([k, t]) => `<div><img src="${IC[k]}" alt=""><p><b>${k === 'blue' ? 'Colors' : k === 'camo' ? 'Camo' : k === 'regrow' ? 'Regrow' : MONSTERS[k].name}</b><span>${t}</span></p></div>`).join('')}</div><button class="big green" data-a="home">Got it</button></div></div>`;
 }
 /* ---------- pick a map and a rival, earn up to 3 stars on each ---------- */
-const LEVELS = { easy: { name: 'Easy', text: 'Rival gets less gold', skill: 0.5, purse: 0.7 }, medium: { name: 'Medium', text: 'A fair fight', skill: 1, purse: 1 }, hard: { name: 'Hard', text: 'Rival gets more gold', skill: 1.3, purse: 1.35 } };
+const LEVELS = { easy: { name: 'Easy', text: 'Rival gets less gold', skill: 0.55, purse: 0.76 }, medium: { name: 'Medium', text: 'A fair fight', skill: 0.85, purse: 0.88 }, hard: { name: 'Hard', text: 'Rival gets more gold', skill: 1.2, purse: 1.2 } };
 const STAR = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>`;
 const stars = (m, l) => (mem.get('stars', {}) || {})[m + l] || 0, starCount = () => Object.values(mem.get('stars', {}) || {}).reduce((a, b) => a + b, 0);
 function maps() {
@@ -123,7 +123,8 @@ function apply(j, fresh) {
     }
     const me = j.players.find(p => p.slot === g.slot);
     if (me && me.out !== null && !g.me.dead) { g.me.dead = true; g.me.mons = []; g.me.queue = []; }
-    const key = j.players.map(p => p.slot + p.name).join(); if (key !== g.key) { g.key = key; g.P = j.players; drawFoes(); }
+    const key = j.players.map(p => p.slot + p.name).join(); if (key !== g.key) { g.key = key; drawFoes(j.players); } g.P = j.players;
+    if (g.see != null && !g.ai[g.see]) { const p = j.players.find(p => p.slot === g.see); if (!p || p.out !== null) watch(null); else if (p.st && JSON.stringify(p.st.w) !== g.shown) watch(g.see); }
 
     if (!fresh) for (const e of j.evs || []) { const b = g.B[e.dst]; if (e.dst === g.slot || g.ai[e.dst]) land(e.dst, b, e.k, e.src, e.n); }
     checkOut();
@@ -181,7 +182,7 @@ function solo(level, learn) {
 }
 function start(o) {
   demo = null; if (document.activeElement) document.activeElement.blur();
-  G = { ...o, me: o.B[o.slot], out: [], tool: null, sel: null, mod: '', aim: null, news: [], last: performance.now(), acc: 0, over: 0, quit: 0, speed: o.online || o.learn ? 1 : mem.get('speed', 1) }; setMood(1);
+  G = { ...o, me: o.B[o.slot], out: [], tool: null, sel: null, mod: '', aim: null, see: null, news: [], last: performance.now(), acc: 0, over: 0, quit: 0, speed: o.online || o.learn ? 1 : mem.get('speed', 1) }; setMood(1);
   app.innerHTML = `<div id="top"><div class="foes"><div class="foe me"><span>You</span><b>${HEART}<em id="lv"></em></b></div><div id="foes"></div></div>
       <div class="pills"><div class="pill" id="round"></div><div class="news" id="news"></div>${o.online ? '' : `<button class="pill" data-a="speed" id="speed">${G.speed}x</button>`}<button class="pill" data-a="quit" id="quit">Quit</button></div><div id="coach" hidden></div></div>
     <div id="field"></div>
@@ -191,10 +192,10 @@ function start(o) {
   if (!G.learn) say('Same balloons for everyone!', 4); else coach(); hud();
 }
 const nameOf = s => (G.P.find(p => p.slot === s) || { name: 'Someone' }).name;
-function drawFoes() { $('#foes').innerHTML = G.P.filter(p => p.slot !== G.slot).map(p => `<div class="foe" data-aim="${p.slot}"><span>${esc(p.name)}</span><b>${HEART}<em></em></b></div>`).join(''); $('#foes').style.flexGrow = G.P.length - 1; $('.foes').classList.toggle('many', G.P.length > 4); }
+function drawFoes(P) { if (P) G.P = P; $('#foes').innerHTML = G.P.filter(p => p.slot !== G.slot).map(p => `<div class="foe" data-aim="${p.slot}"><span>${esc(p.name)}</span><b>${HEART}<em></em></b></div>`).join(''); $('#foes').style.flexGrow = G.P.length - 1; $('.foes').classList.toggle('many', G.P.length > 4); }
 const card = (k, name, attr) => `<button class="card" ${attr}="${k}"><img src="${IC[k]}" alt="" draggable="false"><i></i><span>${name}</span><b></b></button>`;
 // what a tower can and cannot hurt, in plain words
-function skills(w) { const S = stats(w), k = w.melt ? 'any' : S.kind; if (!S.rate) return ''; return ' Camo: ' + (S.camo || w.sight ? 'yes' : 'no') + '. ' + (k === 'any' ? 'Hurts every kind.' : k === 'blast' ? 'Not soot or stripe.' : k === 'ice' ? 'Not frost or stripe.' : 'Not metal.'); }
+function skills(w) { const S = stats(w), k = w.melt ? 'any' : S.kind; if (!S.rate) return ' ' + TOWERS[w.k].info; const no = [...(S.camo || w.sight ? [] : ['camo']), ...({ blast: ['soot', 'stripe'], ice: ['frost', 'stripe'], sharp: ['metal'] }[k] || [])]; return no.length ? ' Can\u2019t hit ' + (no.length > 1 ? no.slice(0, -1).join(', ') + ' or ' + no[no.length - 1] : no[0]) : ' Hits every kind'; }
 const sendFrom = b => Math.max(0, Math.min(SENDS.length - 6, b.unlocked().length - 5));
 function drawCards() {
   const el = $('#cards'); if (!el) return; const w = G.sel; el.className = 'cards' + (w ? ' three' : ''); G.from = sendFrom(G.me);
@@ -213,29 +214,29 @@ function attack(i) {
 function say(t, s = 3) { if (t.length > 27) { G.warn = { s: t, t: performance.now() + s * 1000 }; return; } if (s <= 1.5) { G.news = []; G.said = 0; } G.news.push({ t, s }); if (G.news.length > 3) G.news.splice(1, 1); }
 function fit() {
   if (!W) return; const w = innerWidth, h = innerHeight; if (!G) return W.resize(w, h, { x: Math.max(6, w / 2 - 260), y: 120, w: Math.min(w - 12, 520), h: Math.max(200, h * 0.5) });
-  const f = $('#field').getBoundingClientRect(); W.resize(w, h, { x: f.left + 4, y: f.top + 16, w: f.width - 8, h: f.height - 22 });
+  const f = $('#field').getBoundingClientRect(); W.resize(w, h, { x: f.left + 4, y: f.top + 26, w: f.width - 8, h: f.height - 32 });
 }
 function hud() {
   const b = G.me, ghost = G.online && b.dead, wait = G.online ? Math.ceil((G.at - serverNow()) / 1000) : 0;
   put($('#lv'), b.dead ? 0 : b.lives); put($('#gd'), Math.floor(b.gold)); put($('#round'), 'Round ' + Math.max(1, b.wave)); put($('#ec'), '+' + b.income()); put($('#ect'), 'gold in ' + Math.max(1, Math.ceil(6 - b.t % 6)));
   if (G.quit && performance.now() > G.quit) G.quit = 0; put($('#quit'), G.quit ? 'Sure?' : 'Quit');
   const aim = target(), many = G.P.length > 2;
-  $$('[data-aim]').forEach(e => { const i = +e.dataset.aim, q = G.B[i]; if (!q) return; const v = q.dead ? 'Out' : q.lives, em = e.querySelector('em'); if (em._v !== undefined && em._v > v) e.hit = performance.now(); put(em, v); e.className = 'foe' + (q.dead ? ' out' : many && aim === i ? ' on' : '') + (performance.now() - (e.hit || -9999) < 500 ? ' hit' : ''); });
+  $$('[data-aim]').forEach(e => { const i = +e.dataset.aim, q = G.B[i]; if (!q) return; const v = q.dead ? 'Out' : q.lives, em = e.querySelector('em'); if (em._v !== undefined && em._v > v) e.hit = performance.now(); put(em, v); e.className = 'foe' + (q.dead ? ' out' : (many ? aim : G.see) === i ? ' on' : '') + (performance.now() - (e.hit || -9999) < 500 ? ' hit' : ''); });
   $$('[data-mod]').forEach(e => { const m = e.dataset.mod, ok = b.modOk(m), on = G.mod.includes(m); put(e.querySelector('small'), ok ? on ? 'On ' + MODS[m].x + 'x' : 'Off' : 'Round ' + MODS[m].from); e.className = 'mod' + (on ? ' on' : ok ? '' : ' lock'); });
   if (!G.sel && G.from !== sendFrom(b)) drawCards();
   const h = $('#hint'), late = G.warn && performance.now() < G.warn.t;
   if (G.sel) {
-    const w = G.sel; put(h, late ? G.warn.s : TOWERS[w.k].name + (w.p ? ' popped ' + w.p : '') + '.' + (skills(w) || ' ' + TOWERS[w.k].info));
+    const w = G.sel; put(h, late ? G.warn.s : TOWERS[w.k].name + (w.p ? ' ' + w.p + ' pops.' : '.') + skills(w));
     $$('[data-up]').forEach(e => { const p = e.dataset.up, s = b.step1(w, p), n = w[p] || 0; put(e.querySelector('span'), s.max ? 'Maxed out' : s.name); put(e.querySelector('small'), s.max ? TOWERS[w.k][p][3][0] : s.text); put(e.querySelector('b'), s.max ? 'Top power' : s.lock ? 'Locked by the other path' : s.cost + ' gold'); e.querySelectorAll('u').forEach((u, i) => u.className = i < n ? 'on' : ''); e.className = 'up' + (s.max ? ' own' : s.lock ? ' lock' : b.gold < s.cost ? ' poor' : '') + (n === 3 ? ' max' : ''); }); put($('[data-a=sell] b'), '+' + b.sellFor(w));
-  } else put(h, ghost ? G.late ? 'You\u2019re in the next game. Watch the hearts up top' : 'Your castle fell. Watch who survives up top!' : wait > 0 ? 'Starting in ' + wait + '. Place your towers!' : late ? G.warn.s
-    : G.tool ? TOWERS[G.tool].name + ': ' + TOWERS[G.tool].info : tip(b) || (b.towers.length < 2 ? 'Drag a tower onto the grass' : many && b.sent < 2 ? 'Tap a player up top to aim at them' : coming(b)));
+  } else put(h, G.see != null && !late ? G.B[G.see].step ? 'Watching ' + nameOf(G.see) + '. ' + G.B[G.see].mons.length + (G.B[G.see].mons.length === 1 ? ' balloon' : ' balloons') + '. Tap to go back' : nameOf(G.see) + '\u2019s towers. Tap the map to go back' : ghost ? G.late ? 'You\u2019re in the next game. Watch the hearts up top' : 'Your castle fell. Watch who survives up top!' : wait > 0 ? 'Starting in ' + wait + '. Place your towers!' : late ? G.warn.s
+    : G.tool ? TOWERS[G.tool].name + ': ' + TOWERS[G.tool].info : tip(b) || (b.towers.length < 2 ? 'Drag a tower onto the grass' : b.sent < 3 && b.wave > 1 && b.wave < 5 ? many ? 'Tap a player up top to watch and aim' : 'Tap your rival up top to watch them' : coming(b)));
   const fill = (e, cost, lock) => { const q = b.dead || lock ? 0 : Math.min(1, b.gold / cost); e.querySelector('i').style.transform = 'scaleY(' + (1 - q) + ')'; e.classList.toggle('poor', q < 1); e.classList.toggle('shut', !!lock); };
   $$('[data-tool]').forEach(e => { const k = e.dataset.tool, c = b.cost(k); put(e.querySelector('b'), c); fill(e, c); e.classList.toggle('on', G.tool === k); });
-  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = Math.max(1, b.wave) < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('em'), '' + s.n); put(e.querySelector('u'), lock ? '' : g > 0 ? '+' + g : g || ''); e.querySelector('u').className = g < 0 ? 'bad' : ''; put(e.querySelector('b'), lock ? 'Round ' + s.from : c); fill(e, c, lock); });
+  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = Math.max(1, b.wave) < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('em'), '' + s.n); put(e.querySelector('u'), lock ? '' : g >= 0 ? '+' + g : g); e.querySelector('u').className = g < 0 ? 'bad' : ''; put(e.querySelector('b'), lock ? 'Round ' + s.from : c); fill(e, c, lock); });
 }
 function coming(b) { const n = b.next(), names = []; for (const [k, , m] of n.k) { const s = (m.includes('c') ? 'Camo ' : '') + MONSTERS[k].name; if (!names.includes(s)) names.push(s); } return 'Round ' + n.w + ' in ' + n.s + ': ' + names.slice(0, 3).join(', '); }
 // tells you what you are missing when it matters
-function tip(b) { const T = b.towers, hurts = w => { const S = stats(w); return (S.dmg || S.tox) && (S.kind === 'any' || S.kind === 'blast' || w.melt); }; return b.mons.some(m => m.camo) && !T.some(w => w.sight || stats(w).camo) ? 'Camo! Get Shadow or a camo upgrade' : b.mons.some(m => m.k === 'metal') && !T.some(hurts) ? 'Metal! Get a Cannon or a metal upgrade' : ''; }
+function tip(b) { const T = b.towers, hurts = w => { const S = stats(w); return (S.dmg || S.tox) && (S.kind === 'any' || S.kind === 'blast' || w.melt); }; return b.mons.some(m => m.camo) && !T.some(w => w.sight || stats(w).camo) ? 'Camo! Get Shadow or a camo upgrade' : b.mons.some(m => m.k === 'metal') && !T.some(hurts) ? 'Metal! Get Cannon, Zap or a metal upgrade' : ''; }
 const warn = s => { G.warn = { s, t: performance.now() + 1600 }; sfx('no'); };
 
 /* ---------- guided first game: the battle waits until each step is done ---------- */
@@ -267,6 +268,11 @@ function coachTick(now) {
 // while a step is waiting, only the thing it asks for works
 function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || d.a === 'quit' || d.a === 'speed') return true; return n === 1 ? d.tool === 'popper' || field : n === 3 ? field : n === 4 ? d.up === 'A' : d.send === '0'; }
 
+/* tap a rival to watch their side: live when this phone runs them, otherwise their latest towers */
+function watch(i) {
+  G.see = i; G.sel = null; G.tool = null; G.drag = null; drawCards(); if (i === null) return W.setBoard(G.me); let b = G.B[i];
+  if (!b.step) { const p = G.P.find(p => p.slot === i); b = new Board(R.r.seed); if (p && p.st) b.fromSnap(p.st, G.me.tick); G.shown = p && p.st ? JSON.stringify(p.st.w) : ''; } W.setBoard(b);
+}
 function step() {
   const sims = [G.slot, ...Object.keys(G.ai).map(Number)], foes = s => G.P.filter(p => p.slot !== s && G.B[p.slot] && !G.B[p.slot].dead).map(p => p.slot);
   for (const s of sims) { G.B[s].step(); if (G.ai[s]) G.ai[s].think(foes(s)); }
@@ -276,7 +282,7 @@ function step() {
   if (!G.online && !G.over && (G.me.dead || G.B[1].dead)) { G.over = G.me.t; G.won = !G.me.dead; const g = G; setTimeout(() => { if (G === g) endPractice(); }, 1100); }
 }
 function checkOut() {
-  for (const p of G.P) if (G.B[p.slot] && G.B[p.slot].dead && !G.out.includes(p.slot)) { G.out.push(p.slot); if (p.slot !== G.slot) say(p.name + ' is out!', 3); else { G.tool = null; G.sel = null; G.drag = null; drawCards(); nextSync = 0; } }
+  for (const p of G.P) if (G.B[p.slot] && G.B[p.slot].dead && !G.out.includes(p.slot)) { G.out.push(p.slot); if (G.online && G.see === p.slot) watch(null); if (p.slot !== G.slot) say(p.name + ' is out!', 3); else { G.tool = null; G.sel = null; G.drag = null; drawCards(); nextSync = 0; } }
 }
 
 /* ---------- results ---------- */
@@ -315,7 +321,7 @@ function loop(now) {
   if (G.sel && !G.me.towers.includes(G.sel)) { G.sel = null; drawCards(); }
   const t1 = G.learn === 1 && !(G.drag && G.drag.over);
   W.setGhost(G.drag && G.drag.over ? G.drag.over : null); if (t1) { W.spot.position.set(G.goal.c + 0.5 - COLS / 2, 0.03, G.goal.r + 0.5 - ROWS / 2); W.spot.material.color.set(0x35e05a); }
-  W.force = t1; W.draw(dt * (G.speed > 1 && !frozen() ? 1.5 : 1), { alpha: frozen() ? 0 : Math.max(0, Math.min(1, alpha)), sel: G.sel, picking: !!G.tool && !G.learn, on: heard });
+  W.force = t1; W.draw(dt * (G.speed > 1 && !frozen() ? 1.5 : 1), { alpha: frozen() ? 0 : Math.max(0, Math.min(1, alpha)), sel: G.sel, picking: !!G.tool && !G.learn, on: G.see == null ? heard : null });
   coachTick(now); if (!G) return;
   // slow phones get a slightly softer picture instead of a slideshow
   if (dt > 0.03 && dt < 0.1) { if (++slow > 90 && W.quality > 0.55) { W.quality -= 0.2; slow = 0; fit(); } } else slow = Math.max(0, slow - 1);
@@ -326,7 +332,7 @@ function loop(now) {
   }
 }
 const SND = { pop: 'pop', boomer: 'boom', mortar: 'boom', nuke: 'boom', zapper: 'zap', mage: 'zap', frosty: 'ice', laser: 'laser', titan: 'laser', sniper: 'snipe', tack: 'tick', blade: 'tick', shadow: 'tick', poison: 'glub', fan: 'whoosh', ouch: 'ouch' };
-function heard(f) { if (f.k === 'pay') { sfx('coin'); return; } if (f.k === 'round') { if (NEWS[f.w + 1]) { say(NEWS[f.w + 1], 6); sfx('alarm'); } else if (!G.news.length) say('Round ' + f.w, 1.6); return; } if (SND[f.k]) sfx(SND[f.k]); }
+function heard(f) { if (f.k === 'pay') { sfx('coin'); return; } if (f.k === 'round') { if (NEWS[f.w]) { say(NEWS[f.w], 6); sfx('alarm'); } else if (!G.news.length) say('Round ' + f.w, 1.6); return; } if (SND[f.k]) sfx(SND[f.k]); }
 
 /* drag a card onto the map, or tap a card and then tap the map */
 function aimAt(e) {
@@ -337,7 +343,7 @@ function aimAt(e) {
 function place() {
   const d = G.drag; G.drag = null; const o = d.over; if (!o) return; const b = G.me;
   if (G.learn === 1 && !o.ok) return; if (!b.free(o.c, o.r)) return warn(b.at(o.c, o.r) ? 'There is a tower there already' : 'You can\u2019t build on the road');
-  if (b.gold < b.cost(d.k, o.c, o.r)) return warn('Not enough gold yet'); if (b.build(d.k, o.c, o.r)) { sfx('build'); if (d.moved || b.gold < b.cost(d.k)) G.tool = null; if (G.learn === 1) { G.tool = null; coach(2); } }
+  if (b.gold < b.cost(d.k, o.c, o.r)) return warn('Not enough gold yet'); if (b.build(d.k, o.c, o.r)) { G.warn = null; sfx('build'); if (d.moved || b.gold < b.cost(d.k)) G.tool = null; if (G.learn === 1) { G.tool = null; coach(2); } }
 }
 addEventListener('pointerdown', e => {
   wake(); if (e.target.closest('input')) return; const el = e.target.closest('button'), d = el ? el.dataset : {}; if (el && el.disabled) return;
@@ -365,17 +371,18 @@ addEventListener('pointerdown', e => {
     case 'quit': if (!G.quit) { G.quit = performance.now() + 2500; return hud(); } W.setGhost(null); return G.online ? leave() : home();
   }
   if (!G) return; const b = G.me, field = !el && e.target.id !== 'coach' && !e.target.closest('#tray,#top'); if (!allowed(d, field)) return;
+  if (G.see != null && (field || d.tool)) { watch(null); if (field) return hud(); }
   if (d.send) { if (!b.dead) attack(+d.send); }
-  else if (d.mod) { const m = d.mod; if (!b.modOk(m)) return warn(MODS[m].name + ' unlocks in round ' + MODS[m].from); G.mod = G.mod.includes(m) ? G.mod.replace(m, '') : G.mod + m; sfx('tick'); G.warn = { s: G.mod.includes(m) ? MODS[m].name + ' on. Attacks cost ' + MODS[m].x + ' times more' : MODS[m].name + ' off', t: performance.now() + 2000 }; }
-  else if (e.target.closest('[data-aim]')) { const i = +e.target.closest('[data-aim]').dataset.aim; if (G.B[i] && !G.B[i].dead) { G.aim = i; sfx('tick'); G.warn = { s: 'Your attacks now go to ' + nameOf(i), t: performance.now() + 1800 }; } }
+  else if (d.mod) { const m = d.mod; if (!b.modOk(m)) return warn(MODS[m].name + ' unlocks in round ' + MODS[m].from); G.mod = G.mod.includes(m) ? G.mod.replace(m, '') : G.mod + m; sfx('tick'); G.warn = { s: G.mod.includes(m) ? MODS[m].name + ' on. Attacks cost ' + MODS[m].x + ' times as much' : MODS[m].name + ' off', t: performance.now() + 2000 }; }
+  else if (e.target.closest('[data-aim]')) { const i = +e.target.closest('[data-aim]').dataset.aim; if (G.B[i] && !G.B[i].dead) { G.aim = i; sfx('tick'); watch(G.see === i ? null : i); } }
   else if (d.tool) { if (b.dead) return; G.sel = null; const same = G.tool === d.tool; G.tool = d.tool; G.drag = { k: d.tool, id: e.pointerId, x: e.clientX, y: e.clientY, same, over: null }; }
-  else if (d.up) { const w = G.sel, s = b.step1(w, d.up); if (b.upgrade(w, d.up)) { sfx('up'); say(s.name + '!', 1.5); if (G.learn === 4) coach(5); } else if (s.max) warn('This path is maxed out'); else warn(s.lock ? 'Only one path can go past step 2' : 'Not enough gold yet'); }
+  else if (d.up) { const w = G.sel, s = b.step1(w, d.up); if (b.upgrade(w, d.up)) { G.warn = null; sfx('up'); say(s.name + '!', 1.5); if (G.learn === 4) coach(5); } else if (s.max) warn('This path is maxed out'); else warn(s.lock ? 'Only one path can go past step 2' : 'Not enough gold yet'); }
   else if (d.a === 'sell') { b.sell(G.sel); G.sel = null; sfx('coin'); drawCards(); }
   else if (d.a === 'close') { G.sel = null; drawCards(); }
   else if (field && !b.dead) {
     const p = W.tileAt(e.clientX, e.clientY), q = W.tileAt(e.clientX, e.clientY + 14), w = b.at(p.c, p.r) || b.at(q.c, q.r);
     if (G.learn === 3) { if (w === G.can) { G.sel = w; drawCards(); coach(4); } return; }
-    if (w) { G.sel = G.sel === w ? null : w; G.tool = null; drawCards(); }
+    if (w) { G.warn = null; G.sel = G.sel === w ? null : w; G.tool = null; drawCards(); }
     else if (G.tool) { G.drag = { k: G.tool, id: e.pointerId, x: e.clientX, y: e.clientY, tap: 1, over: null }; const t = e.pointerType; aimAt({ pointerType: 'mouse', clientX: e.clientX, clientY: e.clientY }); G.drag.type = t; }
     else if (G.sel) { G.sel = null; drawCards(); }
     else if (b.free(p.c, p.r)) warn('Pick a tower below first');

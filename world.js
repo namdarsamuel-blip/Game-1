@@ -126,7 +126,7 @@ const lamp = [[box(0.24, 0.14, 0.24, 0.03), STONE2, [0, 0.03, 0]], [cyl(0.05, 0.
 const LOOK = [
   { a: '#86cc3a', b: '#70b92c', lip: '#a9e552', deep: '#3f8420', road: '#efcf93', wall: '#9a6636', dot: '#d3a866', out: 0x74c23c, tree: [0x1f8a4a, 0x3fb556], oak: [0x4aa831, 0x7fd148], bush: 0x46b03c, cliff: 0xa9764a, cliff2: 0x8a5a36, water: '#2fb3e8', foam: '#c9f4ff', bud: [0xffffff, 0xffd84a, 0xff7fb0] },
   { a: '#efc66c', b: '#e2b354', lip: '#ffe9ac', deep: '#b98436', road: '#cf8c55', wall: '#8a4f2c', dot: '#b9784a', out: 0xeec26a, tree: [0x4d9a3c, 0x7cc04a], oak: [0xd9762f, 0xf3a043], bush: 0x8fb845, cliff: 0xc9844c, cliff2: 0xa86436, water: '#24c2bf', foam: '#d8fff6', bud: [0xff6f61, 0xffffff, 0xff9d2e] },
-  { a: '#dcebfa', b: '#c6dcf2', lip: '#ffffff', deep: '#7fa3cc', road: '#94a4cc', wall: '#5d6f9c', dot: '#7a8cb8', out: 0xd2e4f6, tree: [0x2f7f7c, 0xeaf7ff], oak: [0x5b8fd0, 0xf4fbff], bush: 0xb7d6ee, cliff: 0x8b9cc4, cliff2: 0x6d7eaa, water: '#3f8fe0', foam: '#e4f6ff', bud: [0x7fc4ff, 0xffffff, 0xb79bff] },
+  { a: '#dcebfa', b: '#c6dcf2', lip: '#ffffff', deep: '#7fa3cc', road: '#7f90bd', wall: '#5d6f9c', dot: '#7a8cb8', out: 0xd2e4f6, tree: [0x2f7f7c, 0xeaf7ff], oak: [0x5b8fd0, 0xf4fbff], bush: 0xb7d6ee, cliff: 0x8b9cc4, cliff2: 0x6d7eaa, water: '#3f8fe0', foam: '#e4f6ff', bud: [0x7fc4ff, 0xffffff, 0xb79bff] },
 ];
 const lvl = w => { const n = Math.max(w.A || 0, w.B || 0); return n > 2 ? 2 : n ? 1 : 0; }, top4 = w => (w.A || 0) > 3 || (w.B || 0) > 3;
 const geo = {}; const G = (id, f) => geo[id] || (geo[id] = bake(f()));
@@ -284,7 +284,7 @@ export class World {
     let n = 0; if (ui.picking) for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (b.free(c, r)) { o.position.set(X(c), 0.02, Z(r)); o.scale.setScalar(1); o.updateMatrix(); this.tiles.setMatrixAt(n++, o.matrix); } this.tiles.count = n; this.tiles.visible = n > 0; this.tiles.instanceMatrix.needsUpdate = true;
     const g = this.gh, q = g || ui.sel, R = q ? (x => x > 6 ? 0 : x)(b.range(g ? { k: g.k } : q)) : 0; this.spot.visible = !!g || !!this.force; if (this.ghost) this.ghost.visible = !!g;
     this.disc.visible = this.rim.visible = R > 0.5; if (R > 0.5) for (const m of [this.disc, this.rim]) { m.position.set(X(q.c), m === this.rim ? 0.05 : 0.04, Z(q.r)); m.scale.setScalar(R); m.material.color.set(g && !g.ok ? 0xff6a6a : 0xffffff); }
-    if (this.keep) { this.shake = Math.max(0, this.shake - dt); this.keep.position.x = X(b.way[b.way.length - 1][0]) + Math.sin(now * 60) * this.shake * 0.18; this.keep.scale.set(0.9, b.dead ? 0.32 : 0.9, 0.9); }
+    if (this.keep) { this.shake = Math.max(0, this.shake - dt); this.keep.position.x = X(b.way[b.way.length - 1][0]) + Math.sin(now * 60) * this.shake * 0.18; { const k = b.mapId === 2 ? 0.7 : 0.9; this.keep.scale.set(k, b.dead ? 0.32 : k, k); } }
     const c = this.cam; if (this.quake > 0 && this.home) { this.quake = Math.max(0, this.quake - dt); c.position.x += Math.sin(now * 71) * this.quake * 0.16; c.position.z += Math.cos(now * 57) * this.quake * 0.16; c.updateMatrixWorld(); this.r.render(S, c); c.position.copy(this.home); c.updateMatrixWorld(); } else this.r.render(S, c);
   }
   /* small pictures of each model for the cards */
