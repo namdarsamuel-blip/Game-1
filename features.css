@@ -113,3 +113,6 @@
 .card[data-tool=argo],.card[data-tool=trident]{--a:#a8e6ff;--b:#1c7fd0}.card[data-tool=titan]{--a:#ffe88a;--b:#d98a10}
 .cards.all .card img{width:60px!important;height:60px!important;margin-left:-30px!important;top:-3px!important}@media(min-height:720px){.cards.all .card img{width:74px!important;height:74px!important;margin-left:-37px!important}}@media(max-height:600px){.cards.all .card img{width:52px!important;height:52px!important;margin-left:-26px!important}}
 .cards.all .card img[data-low]{width:46px!important;height:46px!important;margin-left:-23px!important;top:-3px!important}
+/* powers: one short word, countdown under it, same shape on every button */
+#pows .pw{flex:0 1 auto;min-width:calc(var(--k)*54px);padding:0 calc(var(--k)*3px);flex-direction:column;gap:0;line-height:1.05}#pows .pw span{font-size:calc(var(--k)*14px)}#pows .pw em{font-size:calc(var(--k)*13px)}
+.btns:has(#pows>:nth-child(3))>.pw{flex-direction:column;gap:0;line-height:1.05;padding:0 calc(var(--k)*5px);min-width:calc(var(--k)*44px)}.btns:has(#pows>:nth-child(3)) #pows .pw{flex:1 1 0;min-width:0}.btns:has(#pows>:nth-child(4)) #pows .pw{padding:0}.btns:has(#pows>:nth-child(4)) #pows .pw span{font-size:calc(var(--k)*12.4px)}

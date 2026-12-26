@@ -96,7 +96,7 @@ export class Board {
   rush() { if (this.dead || this.rushes < 1 || this.rushT > this.t) return false; this.rushes--; this.rushT = this.t + 12; return true; }
   powers() { const m = new Map(); for (const w of this.towers) { const P = stats(w).power; if (!P) continue; const left = Math.max(0, w.pw - this.t), o = m.get(P.id); if (!o) m.set(P.id, { ...P, w, left, ready: left ? 0 : 1 }); else { if (!left) o.ready++; if (left < o.left) { o.left = left; o.w = w; } } } return [...m.values()]; }
   use(w) {
-    const P = stats(w).power, t = this.t; if (!P || this.dead || w.pw > t) return false; w.pw = t + P.cool; w.u++; const x = w.c + 0.5, y = w.r + 0.5, all = [...this.mons], hitAll = (list, S) => { for (const m of list) this.hit(m, gunLike(S), { ...w, hard: 0, melt: false, own: w }); this.mons = this.mons.filter(m => !m.gone); }, near = R => all.filter(m => (m.p.x - x) ** 2 + (m.p.y - y) ** 2 <= R * R);
+    const P = stats(w).power, t = this.t; if (!P || this.dead || w.pw > t) return false; if (!this.ghost && !this.mons.length && NEEDS.has(P.id)) return 'empty'; w.pw = t + P.cool; w.u++; const x = w.c + 0.5, y = w.r + 0.5, all = [...this.mons], hitAll = (list, S) => { for (const m of list) this.hit(m, gunLike(S), { ...w, hard: 0, melt: false, own: w }); this.mons = this.mons.filter(m => !m.gone); }, near = R => all.filter(m => (m.p.x - x) ** 2 + (m.p.y - y) ** 2 <= R * R);
     this.fx.push({ k: 'power', id: P.id, x, y, t }); if (P.dur) w.on = t + P.dur;
     if (P.id === 'hero') for (const q of this.towers.filter(q => q.k === 'popper').sort((a, b) => Math.hypot(a.c - w.c, a.r - w.r) - Math.hypot(b.c - w.c, b.r - w.r)).slice(0, 10)) q.hero = t + P.dur;
     if (P.id === 'call') for (const q of this.towers) if (Math.hypot(q.c - w.c, q.r - w.r) <= this.range(w)) q.call = t + P.dur;
@@ -212,6 +212,7 @@ export class Board {
     if (this.towers.some(w => !keep.has(w))) this.towers = this.towers.filter(w => keep.has(w)); if (s.b < this.boosts) { if (!first) this.boostT = this.t + 12; this.boosts = s.b; } this.aura(); if (!this.lives) this.die(); return this;
   }
 }
+const NEEDS = new Set(['kraken', 'tide', 'touch', 'missile', 'nuke', 'doom', 'wrath', 'rockets', 'gale', 'flood', 'iceage']);
 const gunLike = o => ({ big: 1, ...o }), SHARD = gunLike({ kind: 'any', dmg: 1 }), FRAG = gunLike({ kind: 'sharp', dmg: 1 }), FRAG2 = gunLike({ kind: 'any', dmg: 1 }), SAW = gunLike({ kind: 'any', dmg: 2, big: 4 }), BARRAGE = gunLike({ kind: 'any', dmg: 8, stun: 0.6, big: 3 }), BIRD = gunLike({ kind: 'any', dmg: 4, big: 3 });
 const HERO = { look: 'fist', kind: 'any', dmg: 1, rate: 10, pierce: 2, shots: 1, big: 1, reach: 1.3 };
 

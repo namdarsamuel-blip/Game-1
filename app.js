@@ -390,7 +390,7 @@ addEventListener('pointerdown', e => {
   else if (e.target.closest('[data-aim]')) { const up = G.P.filter(p => p.slot !== G.slot && G.B[p.slot] && !G.B[p.slot].dead); if (up.length > 1) { G.aim = up[(up.findIndex(p => p.slot === G.aim) + 1) % up.length].slot; sfx('tick'); showFoe(); G.warn = { s: 'Your attacks now go to ' + nameOf(G.aim), t: performance.now() + 1800 }; } }
   else if (d.boost) { if (b.boost()) { sfx('up'); tell('Your heroes are 80% faster!'); } else warn(b.boostT > b.t ? 'Boost is already on' : 'No boosts left'); }
   else if (d.rush) { if (b.rush()) { sfx('send'); tell('Your next attacks are 25% faster!'); } else warn(b.rushT > b.t ? 'Rush is already on' : 'No rushes left'); }
-  else if (d.power) { const p = b.powers().find(p => p.id === d.power); if (p && p.ready) { b.use(p.w); tell(p.name + '!'); } else if (p) warn(p.name + ' is ready in ' + Math.ceil(p.left) + ' seconds'); }
+  else if (d.power) { const p = b.powers().find(p => p.id === d.power); if (p && p.ready) { if (b.use(p.w) === 'empty') warn('Wait for balloons first'); else tell(p.name + '!'); } else if (p) warn(p.name + ' is ready in ' + Math.ceil(p.left) + ' seconds'); }
   else if (d.tool) { if (b.dead) return; if (G.sel) { G.sel = null; drawStrip(); } const same = G.tool === d.tool; G.tool = d.tool; G.drag = { k: d.tool, id: e.pointerId, x: e.clientX, y: e.clientY, same, over: null }; }
   else if (d.up) { const w = G.sel, s = b.step1(w, d.up); if (b.upgrade(w, d.up)) { G.warn = null; sfx('up'); say(s.name + '!', 1.5); if (G.learn === 4) coach(5); } else if (s.max) warn('This path is maxed out'); else warn(s.lock ? 'Only one path can go past step 2' : 'Not enough gold yet'); }
   else if (d.a === 'sell') { b.sell(G.sel); G.sel = null; sfx('coin'); drawCards(); }
