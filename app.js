@@ -52,8 +52,10 @@ function kitScreen(back) {
 }
 /* ---------- every balloon and how to beat it ---------- */
 const GUIDE = [['blue', 'Red to blue. 1 to 5 layers, faster each time'], ['soot', 'Rocks can\u2019t hurt it. Use spears or magic'], ['frost', 'Ice can\u2019t freeze it. Anything else works'], ['metal', 'Spears bounce off. Soot hides inside'], ['stripe', 'Rocks and ice fail. Use spears'], ['prism', 'Fast, with 2 Stripes hiding inside'], ['stone', 'Takes 10 hits to crack. Use big damage'], ['camo', 'Most heroes can\u2019t see it. Get Hades'], ['regrow', 'Grows its layers back. Pop it quickly'], ['blimp', '200 hits. The Argo ship hunts these'], ['warship', '700 hits, then 4 Blimps fly out'], ['colossus', '4,000 hits, then 3 Warships. Good luck']];
-function guide() {
-  app.innerHTML = `<div class="home guide"><div class="box"><h2>Balloon guide</h2><div class="glist">${GUIDE.map(([k, t]) => `<div><img src="${IC[k]}" alt=""><p><b>${k === 'blue' ? 'Colors' : k === 'camo' ? 'Camo' : k === 'regrow' ? 'Regrow' : MONSTERS[k].name}</b><span>${t}</span></p></div>`).join('')}</div><button class="big green" data-a="home">Got it</button></div></div>`;
+// short lessons, in the same rows as the balloons
+const WIN = [['goldie', 'Get rich', 'Buy Midas early and keep upgrading'], ['goldie', 'Sell to survive', 'In trouble? Sell a Midas and get 80% back'], ['green', 'Bait the boost', 'Send a small wave first to scare them'], ['blue', 'Then strike', 'You see when they boost. Hit when it ends'], ['stripe', 'Layer it', 'Slow ones first, fast ones right behind'], ['prism', 'Round 13', 'Rush with Regrow Stripes and Prisms'], ['metal', 'Round 15', 'Regrow Metal first, then Regrow Stripes'], ['popper', 'Big defense', '6 Spartans, then tap the Legion power'], ['shadow', 'Camo from 12', 'Always own one hero that sees camo'], ['blimp', 'Round 18', 'Blimps hide 4 Stones. Be ready for both'], ['warship', 'Round 20', 'Warships can come. Keep gold ready'], ['colossus', 'The end', 'Gold Palaces pay for nonstop Colossus']];
+function guide(win) {
+  app.innerHTML = `<div class="home guide"><div class="box"><h2>${win ? 'How to win' : 'Balloon guide'}</h2><div class="glist">${win ? WIN.map(([k, n, t]) => `<div><img src="${IC[k]}" alt=""><p><b>${n}</b><span>${t}</span></p></div>`).join('') : GUIDE.map(([k, t]) => `<div><img src="${IC[k]}" alt=""><p><b>${k === 'blue' ? 'Colors' : k === 'camo' ? 'Camo' : k === 'regrow' ? 'Regrow' : MONSTERS[k].name}</b><span>${t}</span></p></div>`).join('')}</div><div class="pair"><button class="blue" data-a="${win ? 'guide' : 'win'}">${win ? 'Balloons' : 'How to win'}</button><button class="green" data-a="home">Got it</button></div></div></div>`;
 }
 /* ---------- pick a map and a rival, earn up to 3 stars on each ---------- */
 const LEVELS = { easy: { name: 'Easy', text: 'Rival gets less gold', skill: 0.55, purse: 0.76 }, medium: { name: 'Medium', text: 'A fair fight', skill: 0.85, purse: 0.88 }, hard: { name: 'Hard', text: 'Rival gets more gold', skill: 1.2, purse: 1.2 } };
@@ -287,7 +289,9 @@ function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || 
 
 function step() {
   const sims = [G.slot, ...Object.keys(G.ai).map(Number)], foes = s => G.P.filter(p => p.slot !== s && G.B[p.slot] && !G.B[p.slot].dead).map(p => p.slot);
-  for (const s of sims) { G.B[s].step(); if (G.ai[s]) G.ai[s].think(foes(s)); }
+  // a rival just used a boost: the best clue for when to strike
+  for (const p of G.P) { const f = G.B[p.slot]; if (p.slot === G.slot || !f) continue; const was = f.told; f.told = f.boosts; if (was > f.boosts && !f.dead && !G.me.dead) G.warn = { s: nameOf(p.slot) + ' used a boost! ' + (f.boosts ? f.boosts + ' left' : 'None left'), t: performance.now() + 3200 }; }
+  for (const s of sims) { G.B[s].step(); if (G.ai[s]) G.ai[s].think(foes(s), q => G.B[q]); }
   // attacks show right away here and also go through the room
   for (const s of sims) if (G.B[s].evs.length) { for (const e of G.B[s].evs) { land(e.to, G.B[e.to], e.k, s, e.n); if (R) R.out.push({ src: s, ...e }); } G.B[s].evs = []; }
   for (const p of G.P) { const q = G.B[p.slot]; if (q && q.ghost) { let n = 0; while (q.tick < G.me.tick && n++ < 40) q.step(); q.evs = []; } }
@@ -368,6 +372,7 @@ addEventListener('pointerdown', e => {
   switch (d.a) {
     case 'home': return home();
     case 'guide': sfx('tick'); return guide();
+    case 'win': sfx('tick'); return guide(true);
     case 'kit': pick = null; sfx('tick'); return kitScreen($('.maps') ? 'maps' : $('.lobby') ? 'room' : 'home');
     case 'kitadd': { const i = pick.list.indexOf(pick.see); if (i >= 0) pick.list.splice(i, 1); else if (pick.list.length < 6) pick.list.push(pick.see); sfx(i >= 0 ? 'tick' : 'build'); return kitScreen(); }
     case 'kitrandom': { const k = Object.keys(TOWERS).sort(() => Math.random() - 0.5); let l; do l = k.sort(() => Math.random() - 0.5).slice(0, 6); while (!l.some(x => 'popper tack shadow blade mage'.includes(x)) || !l.some(x => 'boomer zapper mortar'.includes(x)) || !l.some(x => 'popper shadow mage plane sniper laser'.includes(x))); pick.list = l; pick.see = l[0]; sfx('coin'); return kitScreen(); }

@@ -24,8 +24,8 @@ export const MONSTERS = {
 for (const k in MONSTERS) { const m = MONSTERS[k]; m.layers = m.hp + m.kids.reduce((s, c) => s + MONSTERS[c].layers, 0); }
 // what you can send: kind, how many, unlock round, price, income change
 export const SENDS = [
-  ['red', 8, 1, 25, 1], ['orange', 7, 1, 32, 1.3], ['yellow', 6, 2, 42, 1.7], ['green', 5, 4, 60, 2.8], ['blue', 5, 6, 80, 3.7], ['soot', 3, 8, 100, 4.5], ['frost', 3, 9, 110, 5],
-  ['metal', 2, 10, 125, 5.6], ['stripe', 3, 11, 200, 7], ['prism', 2, 12, 300, 8], ['stone', 2, 14, 600, 0], ['blimp', 1, 16, 1500, -25], ['warship', 1, 19, 3500, -120], ['colossus', 1, 22, 10000, -450],
+  ['red', 8, 1, 25, 1], ['orange', 7, 1, 32, 1.3], ['yellow', 6, 3, 42, 1.7], ['green', 5, 8, 60, 2.8], ['blue', 5, 10, 80, 3.7], ['soot', 3, 11, 100, 4.5], ['frost', 3, 11, 110, 5],
+  ['metal', 2, 10, 125, 5.6], ['stripe', 3, 13, 200, 7], ['prism', 2, 13, 300, 8], ['stone', 2, 15, 600, 0], ['blimp', 1, 18, 1500, -25], ['warship', 1, 20, 3500, -120], ['colossus', 1, 22, 10000, -450],
 ].map(([k, n, from, cost, eco]) => ({ k, n, from, cost, eco }));
 export const MODS = { r: { name: 'Regrow', from: 8, x: 1.6 }, c: { name: 'Camo', from: 12, x: 2.2 } };
 // the shared rounds: kind, how many, plus c for camo and r for regrow
@@ -35,7 +35,7 @@ const ROUNDS = ['', 'red:12', 'red:14 orange:6', 'orange:16', 'orange:12 yellow:
 export function roundOf(n) { if (n < ROUNDS.length) return ROUNDS[n]; const x = n - 29; return [['warship', 3 + x * 2, ''], ['stone', 14 + x * 4, 'c'], ...(n % 2 === 0 ? [['colossus', Math.ceil(x / 2), '']] : [])]; }
 // everything gets tougher late so battles always end
 export const tough = n => n < 22 ? 1 : 1 + (n - 21) * 0.18;
-export const NEWS = { 8: 'Soot can be sent now! Rocks can\u2019t hurt it', 10: 'Metal can be sent now! Spears bounce off', 11: 'Camo round! Can your heroes see it?', 14: 'Stone can be sent now! 10 hits to crack', 16: 'Blimps can be sent now! Send the Argo', 20: 'Blimp round! Hit it with everything', 23: 'Colossus can be sent now. Good luck!' };
+export const NEWS = { 8: 'Green and Regrow attacks unlocked!', 10: 'Metal attacks unlocked! Spears bounce off', 11: 'Camo round! Can your heroes see it?', 13: 'Rush round! Stripe and Prism unlocked', 15: 'Stone unlocked! Try Regrow Metal too', 18: 'Blimps unlocked! Get the Argo ready', 20: 'Blimp round! Warships unlocked too', 22: 'Colossus unlocked. Good luck!' };
 const ORDER = {};
 
 const round05 = v => Math.round(v * 20) / 20, coverMemo = {};
@@ -53,7 +53,7 @@ export class Board {
   // the next step on a path, or why you cannot buy it
   step1(w, p) { const n = w[p] || 0, o = w[p === 'A' ? 'B' : 'A'] || 0; if (n >= 4) return { max: true }; const [name, text, cost] = TOWERS[w.k][p][n]; return { n: n + 1, name, text, cost: Math.round(cost * this.deal(w.c, w.r) / 5) * 5, lock: n >= 2 && o > 2 }; }
   worth(w) { let v = TOWERS[w.k].cost; for (const p of 'AB') for (let i = 0; i < (w[p] || 0); i++) v += TOWERS[w.k][p][i][2]; return v; }
-  sellFor(w) { return Math.round(this.worth(w) * 0.7 / 5) * 5; }
+  sellFor(w) { return Math.round(this.worth(w) * 0.8 / 5) * 5; }
   range(w) { return stats(w).range * (w.lens || 1); }
   at(c, r, reach = 0.5) { let b = null, z = reach; for (const w of this.towers) { const e = Math.hypot(w.c - c, w.r - r); if (e < z) { z = e; b = w; } } return b; }
   offRoad(c, r) { return Board.offRoad(this.mapId, c, r); }
@@ -222,17 +222,35 @@ const strength = g => { const crowd = g.mine ? Math.min(g.pierce, 12) ** 0.7 : M
 const power = w => { const S = stats(w); return S.W.reduce((s, g) => s + strength(g) * Math.min(1.25, S.range * (g.reach || 1) / 2), 0) * (S.power ? 1.35 : 1); };
 const breaks = S => S.W.some(g => (g.dmg || g.tox) && (g.kind === 'any' || g.kind === 'blast'));
 const need = n => 1.1 + n * 0.7 + n * n * 0.24 + (n > 15 ? (n - 15) ** 2 * 2.2 : 0);
+const t0 = b => (b.t - FIRST * DT) % WAVE; // seconds into this round
 export class Bot {
-  constructor(board, skill = 1) { this.b = board; this.next = 2; this.skill = skill; board.kit = KITS[Math.floor(Math.random() * KITS.length)]; }
-  think(foes) {
-    const b = this.b; if (b.dead || b.t < this.next) return; this.next = b.t + (0.5 + Math.random() * 0.7) / Math.max(0.35, this.skill); const n = b.wave + 1, T = b.towers, sum = f => T.reduce((s, w) => s + (f(w) ? power(w) * w.fast : 0), 0), have = sum(() => 1);
+  constructor(board, skill = 1) { this.b = board; this.next = 2; this.skill = skill; board.kit = KITS[Math.floor(Math.random() * KITS.length)]; this.plan = []; this.nerve = 0.55; this.cool = 0; this.seen = {}; this.quiet = 2 + Math.random() * 4; }
+  /* a rush is a layered list: slow balloons first, fast ones right behind so everything lands together */
+  rushList(n, gold) {
+    const b = this.b, S = k => SENDS.find(s => s.k === k), out = []; let left = gold; const put = (k, mod, times) => { const s = S(k); if (n < s.from || [...mod].some(m => !b.modOk(m))) return; for (let i = 0; i < times; i++) { const p = b.price(s, mod); if (p > left) return; left -= p; out.push([s, mod]); } };
+    if (n >= 22) put('colossus', '', 2); if (n >= 20) put('warship', '', 3); if (n >= 18) put('blimp', '', 3); if (n >= 15) { put('metal', 'r', 3); put('stone', '', 2); } if (n >= 13) { put('stripe', 'r', 3); put('prism', 'r', 2); } if (n >= 10) put('blue', '', 2); else put('green', '', 4); return out;
+  }
+  // three kinds of attack: tease out a boost, strike hard once it is used up, or go all in on a weak rival
+  scheme(foes, see) {
+    const b = this.b, n = b.wave, t = b.t; if (!see || this.skill < 0.7 || n < 8 || t < this.cool) return; let to = null, why = 0;
+    for (const s of foes) { const f = see(s); if (!f || f.dead) continue; const was = this.seen[s]; this.seen[s] = { boosts: f.boosts, end: was && f.boosts < was.boosts ? t + 12 : was ? was.end : 0 }; const q = this.seen[s], open = q.end && t > q.end && t < q.end + 14, weak = f.towers.reduce((v, w) => v + power(w) * w.fast, 0) < need(n) * 0.8 || f.lives < 60, v = f.boostT > t ? 0 : open ? 3 : f.boosts < 1 ? 2 : weak ? 2 : [13, 15, 18, 20, 22].includes(n) ? 1 : 0; if (v > why) { why = v; to = s; } }
+    if (!why) return; const cash = b.gold * (why > 1 ? 0.95 : 0.8), L = this.rushList(n, cash), cost = L.reduce((v, [s, m]) => v + b.price(s, m), 0); if (cost < 200 + n * n * 3) return;
+    this.plan = L; this.to = to; this.cool = t + 22 / this.skill; if (why > 1 || n >= 18) b.rush();
+  }
+  think(foes, see) {
+    const b = this.b; if (b.dead) return; if (this.plan.length && b.sendAt - b.t < 3) { const [s, m] = this.plan[0]; if (foes.includes(this.to)) { const r = b.send(s, this.to, m); if (r !== 'wait') this.plan.shift(); } else this.plan = []; }
+    if (b.t < this.next) return; this.next = b.t + (0.5 + Math.random() * 0.7) / Math.max(0.35, this.skill); const n = b.wave + 1, T = b.towers, sum = f => T.reduce((s, w) => s + (f(w) ? power(w) * w.fast : 0), 0), have = sum(() => 1);
     // looks at what is really on its road, and wants a fair share of power that can see camo and break metal
     let road = 0, cam = 0, met = 0; for (const l of [b.mons, b.queue]) for (const m of l) { const x = MONSTERS[m.k].layers; road += x; if (m.camo || m.mod && m.mod.includes('c')) cam += x; if (m.k === 'metal') met += x; }
-    const want = Math.max(need(n + 1) * (0.75 + this.skill * 0.35), road * 0.12 * this.skill), share = Math.min(0.5, (n - 8) * 0.12) * Math.min(1, this.skill), camo = sum(w => stats(w).camo || w.sight) >= Math.max(1, have * share, cam * 0.12 * this.skill), metal = sum(w => w.melt || breaks(stats(w))) >= Math.max(1, have * share, met * 0.12 * this.skill), hurt = b.lives < (this.low ?? b.lives); this.low = b.lives;
+    const want = Math.max(need(n + 1) * (0.75 + this.skill * 0.35) * (this.skill > 0.7 ? this.nerve : 1), road * 0.12 * this.skill), share = Math.min(0.5, (n - 8) * 0.12) * Math.min(1, this.skill), camo = sum(w => stats(w).camo || w.sight) >= Math.max(1, have * share, cam * 0.12 * this.skill), metal = sum(w => w.melt || breaks(stats(w))) >= Math.max(1, have * share, met * 0.12 * this.skill), hurt = b.lives < (this.low ?? b.lives); this.low = b.lives; if (hurt) this.nerve = Math.min(1.1, this.nerve + 0.12); else if (this.nerve > 0.6 && Math.random() < 0.02) this.nerve -= 0.05;
     // super powers and the tower boost come out when the road gets busy
     if (road > 60 || b.mons.some(m => MONSTERS[m.k].big)) { for (const p of b.powers()) if (p.ready && (p.id !== 'gold')) b.use(p.w); if (hurt && road > 80 && Math.random() < this.skill * 0.5) b.boost(); } for (const p of b.powers()) if (p.id === 'gold' && p.ready) b.use(p.w);
+    // in real trouble with no gold: sell a Midas and spend it on defense
+    if (this.skill > 0.7 && hurt && b.gold < 900 && (road > 150 || b.lives < 70)) { const w = T.filter(w => w.k === 'goldie').sort((p, q) => b.worth(p) - b.worth(q))[0]; if (w) { b.sell(w); this.sold = b.t; } }
+    // when the road is calm it looks for a chance to strike, and saves up just before the big rush rounds
+    const calm = !hurt && road < 60 + n * 8 && have > want * 0.7; if (foes.length && calm) { this.scheme(foes, see); if (this.plan.length) return; if (see && this.skill > 0.7 && [12, 13, 15, 18, 20].includes(b.wave) && b.gold < 2600 && t0(b) > this.quiet) return; }
     if (have < want || hurt || n >= 8 && !camo || n >= 9 && !metal) { this.defend(n, camo, metal); if (have < want * 0.85 || hurt || cam && !camo) return; }
-    const bank = b.kit.includes('goldie') && T.filter(w => w.k === 'goldie'); if (bank && n > 2 && n < 15 && bank.length < 2 + this.skill && b.gold >= 1000) { const s = b.spots('goldie')[0]; if (s) return void b.build('goldie', s[1], s[2]); }
+    const bank = b.kit.includes('goldie') && T.filter(w => w.k === 'goldie'); if (bank && b.t > (this.sold || 0) + 25 && n > 2 && n < 15 && bank.length < 2 + this.skill && b.gold >= 1000) { const s = b.spots('goldie')[0]; if (s) return void b.build('goldie', s[1], s[2]); } if (bank && this.skill > 0.7 && !hurt && n > 3 && n < 11 && bank.length < 2 && b.t > (this.sold || 0) + 25 && Math.random() < 0.85) return; if (bank && bank.length && !hurt && n < 19 && this.skill > 0.7) { const u = bank.map(w => [w, b.step1(w, 'A')]).filter(q => !q[1].max && !q[1].lock).sort((p, q) => p[1].cost - q[1].cost)[0]; if (u && u[1].cost < 3000) { if (b.gold >= u[1].cost) return void b.upgrade(u[0], 'A'); if (n < 12 && Math.random() < 0.7) return; } }
     if (!foes.length) return; const to = foes[Math.floor(Math.random() * foes.length)], open = b.unlocked(), eco = open.filter(s => s.eco > 0), rich = b.gold > 2600 + n * 120, big = open.filter(s => s.eco <= 0 && b.gold > s.cost * 1.6);
     if (rich && big.length && Math.random() < 0.5 * this.skill) return void b.send(big[big.length - 1], to); if (n < 17 && eco.length && Math.random() < 0.55 + this.skill * 0.4) { const s = eco[Math.max(0, eco.length - 1 - Math.floor(Math.random() * 3))]; b.send(s, to, b.modOk('c') && Math.random() < 0.12 ? 'c' : ''); }
   }
