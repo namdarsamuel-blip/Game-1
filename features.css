@@ -116,3 +116,6 @@
 /* powers: one short word, countdown under it, same shape on every button */
 #pows .pw{flex:0 1 auto;min-width:calc(var(--k)*54px);padding:0 calc(var(--k)*3px);flex-direction:column;gap:0;line-height:1.05}#pows .pw span{font-size:calc(var(--k)*14px)}#pows .pw em{font-size:calc(var(--k)*13px)}
 .btns:has(#pows>:nth-child(3))>.pw{flex-direction:column;gap:0;line-height:1.05;padding:0 calc(var(--k)*5px);min-width:calc(var(--k)*44px)}.btns:has(#pows>:nth-child(3)) #pows .pw{flex:1 1 0;min-width:0}.btns:has(#pows>:nth-child(4)) #pows .pw{padding:0}.btns:has(#pows>:nth-child(4)) #pows .pw span{font-size:calc(var(--k)*12.4px)}
+#sends .card.send.lng b,#sends .card.send.lng u{left:calc(var(--k)*14px);right:calc(var(--k)*2px);font-size:calc(var(--k)*13px);letter-spacing:-.03em}#sends .card.send.lng img{left:calc(var(--k)*-7px)}#sends .card.send.xl b{left:calc(var(--k)*10px);font-size:calc(var(--k)*12px)}
+/* cannot afford it: the whole card goes grey and the price turns red, so it never looks ready */
+#tools .card.poor,#sends .card.poor:not(.shut){--a:#8a91a8;--b:#4d5470}#tools .card.poor img,#sends .card.poor:not(.shut) img{filter:grayscale(1) brightness(.6)}#tools .card.poor span{color:#c9d0e4}#tools .card.poor b,#sends .card.poor:not(.shut) b{color:#ff9a8c}

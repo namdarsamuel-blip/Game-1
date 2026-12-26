@@ -220,9 +220,9 @@ function target() { const up = G.P.filter(p => p.slot !== G.slot && G.B[p.slot] 
 const kindName = k => { const [a, m = ''] = k.split('_'); return (m.includes('c') ? 'Camo ' : '') + (m.includes('r') ? 'Regrow ' : '') + MONSTERS[a].name; };
 function land(slot, b, k, src, n) { if (!b || b.dead || !b.recv) return; b.recv(k, src, n); if (!G) return; if (slot === G.slot && G.news.length < 2) { say(nameOf(src) + ' sent ' + n + ' ' + kindName(k) + '!', 2); sfx('alarm'); } }
 function attack(i) {
-  const s = SENDS[i], b = G.me, to = target(), m = MONSTERS[s.k].big ? '' : G.mod; if (to === null) return;
-  if (Math.max(1, b.wave) < s.from) return warn(MONSTERS[s.k].name + ' unlocks in round ' + s.from); const r = b.send(s, to, m); if (r === 'wait') return warn('Slow down! Your attacks are lined up'); if (r) return warn('Not enough gold yet');
-  sfx('send'); const g = b.gain(s); G.warn = { s: 'Sent ' + s.n + ' to ' + nameOf(to) + '. Income ' + (g >= 0 ? '+' + g : g), t: performance.now() + 1800 }; if (G.learn === 5) coach(6);
+  const s = SENDS[i], b = G.me, f = b.form(s), to = target(), m = MONSTERS[s.k].big ? '' : G.mod; if (to === null) return;
+  if (Math.max(1, b.wave) < s.from) return warn(MONSTERS[s.k].name + ' unlocks in round ' + s.from); const r = b.send(s, to, m); if (r === 'wait') return warn('5 attacks are lined up already'); if (r) return warn(short(b, MONSTERS[s.k].name, b.price(s, m)));
+  sfx('send'); const g = b.gain(s); G.warn = { s: 'Sent ' + f.n + ' to ' + nameOf(to) + '. Income ' + (g >= 0 ? '+' + g : g), t: performance.now() + 1800 }; if (G.learn === 5) coach(6);
 }
 function say(t, s = 3) { if (t.length > 27) { G.warn = { s: t, t: performance.now() + s * 1000 }; return; } if (s <= 1.5) { G.news = []; G.said = 0; } G.news.push({ t, s }); if (G.news.length > 3) G.news.splice(1, 1); }
 function fit() {
@@ -242,7 +242,7 @@ function hud() {
     $$('[data-up]').forEach(e => { const p = e.dataset.up, s = b.step1(w, p), n = w[p] || 0; put(e.querySelector('span'), s.max ? 'Maxed out' : s.name); put(e.querySelector('small'), s.max ? TOWERS[w.k][p][3][0] : s.text); put(e.querySelector('b'), s.max ? 'Top power' : s.lock ? 'Other path chosen' : s.cost + ' gold'); e.querySelectorAll('u').forEach((u, i) => u.className = i < n ? 'on' : ''); e.className = 'up' + (s.max ? ' own' : s.lock ? ' lock' : b.gold < s.cost ? ' poor' : '') + (n === 3 ? ' max' : ''); }); put($('[data-a=sell] b'), '+' + b.sellFor(w));
   } else {
     put(h, ghost ? G.late ? 'You\u2019re in the next game. Watch the battle!' : 'Your temple fell. Watch who survives!' : wait > 0 ? 'Starting in ' + wait + '. Place your heroes!' : late ? G.warn.s
-      : G.tool ? TOWERS[G.tool].name + ': ' + TOWERS[G.tool].info : G.line || tip(b) || (b.towers.length < 2 ? 'Drag a hero onto your side' : many && b.sent < 2 ? 'Tap Next rival to switch who you attack' : coming(b)));
+      : G.tool ? b.gold < b.cost(G.tool) ? short(b, TOWERS[G.tool].name, b.cost(G.tool)) : TOWERS[G.tool].name + ': ' + TOWERS[G.tool].info : G.line || tip(b) || (b.towers.length < 2 ? 'Drag a hero onto your side' : many && b.sent < 2 ? 'Tap Next rival to switch who you attack' : coming(b)));
     for (const [q, n, on] of [['boost', b.boosts, b.boostT - t], ['rush', b.rushes, b.rushT - t]]) { const e = $('[data-' + q + ']'); put(e.querySelector('em'), on > 0 ? Math.ceil(on) : n); e.classList.toggle('on', on > 0); e.classList.toggle('dim', on <= 0 && n < 1); }
     const P = b.powers().slice(0, many ? 3 : 4), id = P.map(p => p.id).join(); if (id !== G.pw) { G.pw = id; $('#pows').innerHTML = P.map(p => `<button class="pw gold" data-power="${p.id}"><span>${p.name}</span><em></em><i></i></button>`).join(''); }
     P.forEach((p, i) => { const e = $('#pows').children[i]; put(e.querySelector('em'), p.ready ? p.ready > 1 ? p.ready : '' : Math.ceil(p.left)); e.querySelector('i').style.transform = 'scaleX(' + (p.ready ? 0 : p.left / p.cool) + ')'; e.classList.toggle('dim', !p.ready); });
@@ -250,7 +250,7 @@ function hud() {
   }
   const fill = (e, cost, lock) => { const q = b.dead || lock ? 0 : Math.min(1, b.gold / cost); e.querySelector('i').style.transform = 'scaleY(' + (1 - q) + ')'; e.classList.toggle('poor', q < 1); e.classList.toggle('shut', !!lock); };
   $$('[data-tool]').forEach(e => { const k = e.dataset.tool, c = b.cost(k); put(e.querySelector('b'), c); fill(e, c); e.classList.toggle('on', G.tool === k); });
-  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = Math.max(1, b.wave) < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('b'), lock ? 'Round' : c); put(e.querySelector('u'), lock ? s.from : g > 0 ? '+' + g : g); e.querySelector('u').className = lock ? 'rd' : g < 0 ? 'bad' : g ? '' : 'nil'; fill(e, c, lock); });
+  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = Math.max(1, b.wave) < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('b'), lock ? 'Round' : c); e.classList.toggle('lng', !lock && c > 999); e.classList.toggle('xl', !lock && c > 9999); put(e.querySelector('u'), lock ? s.from : g > 0 ? '+' + g : g); e.querySelector('u').className = lock ? 'rd' : g < 0 ? 'bad' : g ? '' : 'nil'; fill(e, c, lock); });
 }
 function coming(b) { const n = b.next(), names = []; for (const [k, , m] of n.k) { const s = (m.includes('c') ? 'Camo ' : '') + MONSTERS[k].name; if (!names.includes(s)) names.push(s); } return 'Round ' + n.w + ' in ' + n.s + ': ' + names.slice(0, 3).join(', '); }
 // tells you what you are missing when it matters
@@ -270,7 +270,7 @@ const STEPS = {
 function coach(n) {
   if (n) G.learn = n; const s = STEPS[G.learn], el = $('#coach'); G.stepAt = performance.now();
   if (G.learn === 1) { const p = G.me.spots('popper')[0]; G.goal = { c: p[1], r: p[2] }; G.me.gold = Math.max(G.me.gold, G.me.cost('popper') + 20); }
-  if (G.learn === 3) { G.can = G.me.towers.find(w => w.k === 'popper') || G.me.towers[0]; G.me.gold = Math.max(G.me.gold, G.me.step1(G.can, 'A').cost + 40); }
+  if (G.learn === 3) { G.can = G.me.towers.find(w => w.k === 'popper') || G.me.towers[0]; G.me.gold = Math.max(G.me.gold, G.me.step1(G.can, 'B').cost + 40); }
   if (G.learn === 5) { G.sel = null; G.me.gold = Math.max(G.me.gold, 100); drawCards(); }
   el.hidden = !s; if (s) put(el, s.t); fit();
 }
@@ -281,11 +281,11 @@ function coachTick(now) {
   if (n === 6 && age > 7500) { mem.set('learned2', true); G.learn = 0; $('#coach').hidden = true; el.hidden = true; return fit(); }
   const mid = q => { const e = $(q); if (!e) return null; const b = rectOf(e); return { x: b.left + b.width / 2, y: b.top + b.height * 0.55 }; };
   let p = null; if (n === 1 && !G.drag) { const a = mid('[data-tool=popper]'), z = W.project(G.goal.c, G.goal.r), u = Math.min(1, Math.max(0, (age % 1900) / 1100 - 0.15)), e = u * u * (3 - 2 * u); p = { x: a.x + (z.x - a.x) * e, y: a.y + (z.y - a.y) * e }; }
-  else if (n === 3) p = W.project(G.can.c, G.can.r, 0.4); else if (n === 4) p = mid('[data-up=A]'); else if (n === 5) p = mid('[data-send]');
+  else if (n === 3) p = W.project(G.can.c, G.can.r, 0.4); else if (n === 4) p = mid('[data-up=B]'); else if (n === 5) p = mid('[data-send]');
   el.hidden = !p; if (p) el.style.transform = `translate(${p.x - 16}px,${p.y + (n === 1 ? 0 : Math.sin(now / 160) * 5)}px)`;
 }
 // while a step is waiting, only the thing it asks for works
-function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || d.a === 'quit' || d.a === 'speed') return true; return n === 1 ? d.tool === 'popper' || field : n === 3 ? field : n === 4 ? d.up === 'A' : d.send === '0'; }
+function allowed(d, field) { const n = G.learn; if (!n || n === 2 || n === 6 || d.a === 'quit' || d.a === 'speed') return true; return n === 1 ? d.tool === 'popper' || field : n === 3 ? field : n === 4 ? d.up === 'B' : d.send === '0'; }
 
 function step() {
   const sims = [G.slot, ...Object.keys(G.ai).map(Number)], foes = s => G.P.filter(p => p.slot !== s && G.B[p.slot] && !G.B[p.slot].dead).map(p => p.slot);
@@ -352,7 +352,8 @@ const SND = { pop: 'pop', bomb: 'boom', shell: 'boom', blast: 'boom', rocket: 'b
 function heard(f) { if (f.k === 'pay') { sfx('coin'); return; } if (f.k === 'round') { if (NEWS[f.w]) { say(NEWS[f.w], 6); sfx('alarm'); } else if (!G.news.length) say('Round ' + f.w, 1.6); return; } if (f.k === 'power') return sfx(['nuke', 'doom', 'missile', 'kraken', 'tide'].includes(f.id) ? 'boom' : f.id === 'iceage' ? 'ice' : f.id === 'gold' || f.id === 'touch' ? 'coin' : 'up'); if (SND[f.k]) sfx(SND[f.k]); }
 
 /* drag a card onto the map, or tap a card and then tap the map */
-const near = (b, c, r, k) => { if (!b.blocked(c, r, k)) return [c, r]; for (const q of TOWERS[k].extra.water ? [0.15, 0.3, 0.45, 0.7, 0.95] : [0.15, 0.3, 0.45]) for (let i = 0; i < 12; i++) { const x = c + Math.cos(i * 0.524) * q, y = r + Math.sin(i * 0.524) * q; if (!b.blocked(x, y, k)) return [x, y]; } return null; };
+const short = (b, name, cost) => name + ' costs ' + cost + '. You need ' + (cost - Math.floor(b.gold)) + ' more gold';
+const near = (b, c, r, k) => { if (!b.blocked(c, r, k)) return [c, r]; for (const q of TOWERS[k].extra.water ? [0.15, 0.3, 0.45, 0.7, 0.95] : [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2]) for (let i = 0; i < 12; i++) { const x = c + Math.cos(i * 0.524) * q, y = r + Math.sin(i * 0.524) * q; if (!b.blocked(x, y, k)) return [x, y]; } return null; };
 function aimAt(e) {
   const d = G.drag, up = e.pointerType === 'mouse' ? 0 : 34 * +getComputedStyle(document.body).getPropertyValue('--k'), m = at(e), p = W.tileAt(m.x, m.y - up), f = rectOf($('#field')), inside = m.x > f.left && m.x < f.left + f.width && m.y < f.top + f.height + 20 && !p.right && p.c > -0.8 && p.c < COLS && p.r > -0.9 && p.r < ROWS;
   if (G.learn === 1) { const z = W.project(G.goal.c, G.goal.r); d.over = inside ? Math.hypot(m.x - z.x, m.y - z.y) < 62 ? { k: d.k, ...G.goal, ok: true } : { k: d.k, c: p.c, r: p.r, ok: false } : null; return; }
@@ -360,8 +361,8 @@ function aimAt(e) {
 }
 function place() {
   const d = G.drag; G.drag = null; const o = d.over; if (!o) return; const b = G.me;
-  if (G.learn === 1 && !o.ok) return; const no = b.blocked(o.c, o.r, d.k); if (no) return warn(no);
-  if (b.gold < b.cost(d.k, o.c, o.r)) return warn('Not enough gold yet'); if (b.build(d.k, o.c, o.r)) { G.warn = null; sfx('build'); if (d.moved || b.gold < b.cost(d.k)) G.tool = null; if (G.learn === 1) { G.tool = null; coach(2); } }
+  if (G.learn === 1 && !o.ok) return; if (b.gold < b.cost(d.k)*0.89) return warn(short(b, TOWERS[d.k].name, b.cost(d.k))); const no = b.blocked(o.c, o.r, d.k); if (no) return warn(no);
+  if (b.gold < b.cost(d.k, o.c, o.r)) return warn(short(b, TOWERS[d.k].name, b.cost(d.k, o.c, o.r))); if (b.build(d.k, o.c, o.r)) { G.warn = null; sfx('build'); if (d.moved || b.gold < b.cost(d.k)) G.tool = null; if (G.learn === 1) { G.tool = null; coach(2); } }
 }
 addEventListener('pointerdown', e => {
   wake(); if (e.target.closest('input')) return; const el = e.target.closest('button'), d = el ? el.dataset : {}; if (el && el.disabled) return;
@@ -397,7 +398,7 @@ addEventListener('pointerdown', e => {
   else if (d.rush) { if (b.rush()) { sfx('send'); tell('Your next attacks are 25% faster!'); } else warn(b.rushT > b.t ? 'Rush is already on' : 'No rushes left'); }
   else if (d.power) { const p = b.powers().find(p => p.id === d.power); if (p && p.ready) { if (b.use(p.w) === 'empty') warn('Wait for balloons first'); else tell(p.name + '!'); } else if (p) warn(p.name + ' is ready in ' + Math.ceil(p.left) + ' seconds'); }
   else if (d.tool) { if (b.dead) return; if (G.sel) { G.sel = null; drawStrip(); } const same = G.tool === d.tool; G.tool = d.tool; G.drag = { k: d.tool, id: e.pointerId, x: e.clientX, y: e.clientY, same, over: null }; }
-  else if (d.up) { const w = G.sel, s = b.step1(w, d.up); if (b.upgrade(w, d.up)) { G.warn = null; sfx('up'); say(s.name + '!', 1.5); if (G.learn === 4) coach(5); } else if (s.max) warn('This path is maxed out'); else warn(s.lock ? 'Only one path can go past step 2' : 'Not enough gold yet'); }
+  else if (d.up) { const w = G.sel, s = b.step1(w, d.up); if (b.upgrade(w, d.up)) { G.warn = null; sfx('up'); say(s.name + '!', 1.5); if (G.learn === 4) coach(5); } else if (s.max) warn('This path is maxed out'); else warn(s.lock ? 'Only one path can go past step 2' : short(b, s.name, s.cost)); }
   else if (d.a === 'sell') { b.sell(G.sel); G.sel = null; sfx('coin'); drawCards(); }
   else if (d.a === 'close') { G.sel = null; drawCards(); }
   else if (field && !b.dead) {
