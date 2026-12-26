@@ -1,6 +1,6 @@
 # Tower Wars
 
-A 3D phone tower defense battle. Pop balloons with towers, send balloons at your friends, last castle standing wins.
+A 3D phone tower defense game. Rounds keep getting harder: camo needs a Scout, metal needs a Cannon, blimps burst into more. Solo on Easy, Medium or Hard, or with friends on the same rounds until one castle is left.
 
 Live at https://sam-game-1.vercel.app (every push to `main` deploys). Plain HTML, CSS and JavaScript, no build step.
 
