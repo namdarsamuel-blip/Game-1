@@ -97,3 +97,4 @@
 .battle.rot #news{bottom:calc(var(--k)*70px + env(safe-area-inset-left,0px))}
 .hint.hot{color:#ffee6b}
 .battle #pows{overflow:hidden}
+#sends .card.send u.nil{color:#d5dbef}

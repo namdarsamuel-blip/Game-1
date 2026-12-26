@@ -246,11 +246,12 @@ function hud() {
   }
   const fill = (e, cost, lock) => { const q = b.dead || lock ? 0 : Math.min(1, b.gold / cost); e.querySelector('i').style.transform = 'scaleY(' + (1 - q) + ')'; e.classList.toggle('poor', q < 1); e.classList.toggle('shut', !!lock); };
   $$('[data-tool]').forEach(e => { const k = e.dataset.tool, c = b.cost(k); put(e.querySelector('b'), c); fill(e, c); e.classList.toggle('on', G.tool === k); });
-  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = Math.max(1, b.wave) < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('b'), lock ? 'Round' : c); put(e.querySelector('u'), lock ? s.from : g >= 0 ? '+' + g : g); e.querySelector('u').className = lock ? 'rd' : g < 0 ? 'bad' : ''; fill(e, c, lock); });
+  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = Math.max(1, b.wave) < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('b'), lock ? 'Round' : c); put(e.querySelector('u'), lock ? s.from : g > 0 ? '+' + g : g); e.querySelector('u').className = lock ? 'rd' : g < 0 ? 'bad' : g ? '' : 'nil'; fill(e, c, lock); });
 }
 function coming(b) { const n = b.next(), names = []; for (const [k, , m] of n.k) { const s = (m.includes('c') ? 'Camo ' : '') + MONSTERS[k].name; if (!names.includes(s)) names.push(s); } return 'Round ' + n.w + ' in ' + n.s + ': ' + names.slice(0, 3).join(', '); }
 // tells you what you are missing when it matters
 function tip(b) { const T = b.towers; return b.mons.some(m => m.camo) && !T.some(w => w.sight || stats(w).camo) ? 'Camo! Get Shadow or a camo upgrade' : b.mons.some(m => m.k === 'metal') && !T.some(w => !misses(w).includes('metal') && stats(w).W.length) ? 'Metal! Get Cannon, Zap or a metal upgrade' : ''; }
+const tell = s => { G.warn = { s, t: performance.now() + 1500 }; };
 const warn = s => { G.warn = { s, t: performance.now() + 1600 }; sfx('no'); };
 
 /* ---------- guided first game: the battle waits until each step is done ---------- */
@@ -385,9 +386,9 @@ addEventListener('pointerdown', e => {
   if (d.send) { if (!b.dead) attack(+d.send); }
   else if (d.mod) { const m = d.mod; if (!b.modOk(m)) return warn(MODS[m].name + ' unlocks in round ' + MODS[m].from); G.mod = G.mod.includes(m) ? G.mod.replace(m, '') : G.mod + m; sfx('tick'); G.warn = { s: G.mod.includes(m) ? MODS[m].name + ' on. Attacks cost ' + MODS[m].x + ' times as much' : MODS[m].name + ' off', t: performance.now() + 2000 }; }
   else if (e.target.closest('[data-aim]')) { const up = G.P.filter(p => p.slot !== G.slot && G.B[p.slot] && !G.B[p.slot].dead); if (up.length > 1) { G.aim = up[(up.findIndex(p => p.slot === G.aim) + 1) % up.length].slot; sfx('tick'); showFoe(); G.warn = { s: 'Your attacks now go to ' + nameOf(G.aim), t: performance.now() + 1800 }; } }
-  else if (d.boost) { if (b.boost()) { sfx('up'); say('Towers 80% faster!', 2); } else warn(b.boostT > b.t ? 'Boost is already on' : 'No boosts left'); }
-  else if (d.rush) { if (b.rush()) { sfx('send'); say('Attacks 25% faster!', 2); } else warn(b.rushT > b.t ? 'Rush is already on' : 'No rushes left'); }
-  else if (d.power) { const p = b.powers().find(p => p.id === d.power); if (p && p.ready) { b.use(p.w); say(p.name + '!', 1.5); } else if (p) warn(p.name + ' is ready in ' + Math.ceil(p.left) + ' seconds'); }
+  else if (d.boost) { if (b.boost()) { sfx('up'); tell('Your towers are 80% faster!'); } else warn(b.boostT > b.t ? 'Boost is already on' : 'No boosts left'); }
+  else if (d.rush) { if (b.rush()) { sfx('send'); tell('Your next attacks are 25% faster!'); } else warn(b.rushT > b.t ? 'Rush is already on' : 'No rushes left'); }
+  else if (d.power) { const p = b.powers().find(p => p.id === d.power); if (p && p.ready) { b.use(p.w); tell(p.name + '!'); } else if (p) warn(p.name + ' is ready in ' + Math.ceil(p.left) + ' seconds'); }
   else if (d.tool) { if (b.dead) return; if (G.sel) { G.sel = null; drawStrip(); } const same = G.tool === d.tool; G.tool = d.tool; G.drag = { k: d.tool, id: e.pointerId, x: e.clientX, y: e.clientY, same, over: null }; }
   else if (d.up) { const w = G.sel, s = b.step1(w, d.up); if (b.upgrade(w, d.up)) { G.warn = null; sfx('up'); say(s.name + '!', 1.5); if (G.learn === 4) coach(5); } else if (s.max) warn('This path is maxed out'); else warn(s.lock ? 'Only one path can go past step 2' : 'Not enough gold yet'); }
   else if (d.a === 'sell') { b.sell(G.sel); G.sel = null; sfx('coin'); drawCards(); }
