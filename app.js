@@ -13,6 +13,29 @@ const PIC = {
   rush: '<svg viewBox="0 0 24 24"><path d="M1 8h6M0 12h6M2 16h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M15 2c5 0 7 4 7 7.5 0 4-3 7.5-7 9-4-1.5-7-5-7-9C8 6 10 2 15 2z" fill="#ff5a4a" stroke="#10152e" stroke-width="1.8"/><path d="M13.5 21.5 15 18.500l1.5 3z" fill="#ff5a4a" stroke="#10152e" stroke-width="1.3"/></svg>',
   cash: '<svg viewBox="0 0 24 24"><g fill="#ffc42e" stroke="#6b3d00" stroke-width="1.6"><ellipse cx="12" cy="18.5" rx="9" ry="3.8"/><ellipse cx="12" cy="14.2" rx="9" ry="3.8"/><ellipse cx="12" cy="9.9" rx="9" ry="3.8"/><ellipse cx="12" cy="5.6" rx="9" ry="3.8" fill="#ffe07a"/></g></svg>',
 };
+// one small picture for each kind of upgrade, picked from what it does
+const K = '#10152e', DRAW = {
+  camo: ['camo', `<path d="M2 16C8 7 24 7 30 16 24 25 8 25 2 16z" fill="#fff" stroke="${K}" stroke-width="2.2"/><circle cx="16" cy="16" r="6" fill="#2f9b3a" stroke="${K}" stroke-width="2"/><circle cx="16" cy="16" r="2.4" fill="${K}"/>`],
+  gold: ['gold|payday', `<g fill="#ffd84a" stroke="${K}" stroke-width="2"><circle cx="11" cy="20" r="8"/><circle cx="21" cy="12" r="8"/></g><path d="M21 8v8M18 12h6" stroke="${K}" stroke-width="2"/>`],
+  heart: ['heart', `<path d="M16 28C5 19 3 14 3 10a6.500 6.500 0 0 1 13-2 6.500 6.500 0 0 1 13 2c0 4-2 9-13 18z" fill="#ff4a4a" stroke="${K}" stroke-width="2.2"/>`],
+  storm: ['tornado', `<path d="M4 6h24M7 11h19M10 16h13M12 21h8M14 26h4" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M4 6h24M7 11h19M10 16h13M12 21h8M14 26h4" stroke="#3a6fc0" stroke-width="2" stroke-linecap="round"/>`],
+  bolt: ['lightning|bolts|beam|beams|sparks|jump', `<path d="M19 2 6 18h8l-3 12 15-18h-9z" fill="#b98bff" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/>`],
+  bird: ['phoenix', `<path d="M16 28c-3-4-3-7-2-10C9 19 4 15 2 6c5 4 9 5 12 6-1-4 0-7 2-9 2 2 3 5 2 9 3-1 7-2 12-6-2 9-7 13-12 12 1 3 1 6-2 10z" fill="#ff5a1f" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`],
+  blimp: ['blimp|warship|colossus|biggest', `<path d="M27 16l4-6v12z" fill="#ff5a4a" stroke="${K}" stroke-width="2"/><ellipse cx="14" cy="16" rx="13" ry="8" fill="#4ea2ff" stroke="${K}" stroke-width="2.2"/><circle cx="8" cy="14" r="2.2" fill="#fff" stroke="${K}" stroke-width="1.5"/>`],
+  fire: ['fire|flame|burn|melt', `<path d="M16 2c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-6 5-11 1 2 2 3 3 5 2-4 2-7 1-11z" fill="#ff5a1f" stroke="${K}" stroke-width="2.2"/><path d="M16 16c2 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffe14a"/>`],
+  ice: ['freez|frozen|cold|slow', `<g stroke="${K}" stroke-width="5.5" stroke-linecap="round"><path d="M16 4v24M6 10l20 12M26 10 6 22"/></g><g stroke="#aef4ff" stroke-width="3" stroke-linecap="round"><path d="M16 4v24M6 10l20 12M26 10 6 22"/></g>`],
+  stun: ['stun|holds|crawl|turn back|half|traps|grabs', `<path d="m16 2 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#ffe14a" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="16" r="1.8" fill="${K}"/><circle cx="20" cy="16" r="1.8" fill="${K}"/>`],
+  wind: ['blow|push|wind|pull', `<path d="M2 12h17a4 4 0 1 0-4-4M2 18h24a4 4 0 1 1-4 4M4 24h9" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M2 12h17a4 4 0 1 0-4-4M2 18h24a4 4 0 1 1-4 4M4 24h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`],
+  boom: ['blast|rock|explod|bomb|world|shard|strikes|mountain|wave', `<path d="m16 1 4 7 8-3-3 8 6 4-7 3 2 8-8-3-4 6-3-7-8 1 4-7-6-5 8-1-1-8 7 4z" fill="#ff8a1f" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="16" r="5" fill="#ffe14a"/>`],
+  layer: ['layer|eats', `<path d="M16 29c5-1 9-6 9-13S21 3 16 3 7 9 7 16s4 12 9 13z" fill="#59d94a" stroke="${K}" stroke-width="2.2"/><path d="M11 12h10M11 17h10M12 22h8" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`],
+  kind: ['metal|every kind|any kind|stone', `<path d="M16 2 28 6v9c0 8-5 12-12 15C9 27 4 23 4 15V6z" fill="#c9d2ea" stroke="${K}" stroke-width="2.2"/><path d="m10 15 5 5 8-9" fill="none" stroke="#1f9a1d" stroke-width="4" stroke-linecap="round"/>`],
+  guard: ['guard|webs?|weav', `<circle cx="16" cy="10" r="6" fill="#ffc83d" stroke="${K}" stroke-width="2.2"/><path d="M6 28c0-8 4-11 10-11s10 3 10 11z" fill="#c9803c" stroke="${K}" stroke-width="2.2"/>`],
+  far: ['farther|near your|anywhere', `<circle cx="16" cy="16" r="13" fill="#fff" stroke="${K}" stroke-width="2.2"/><circle cx="16" cy="16" r="8" fill="#ff5a4a" stroke="${K}" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#fff"/>`],
+  fast: ['fast|quick|speed|twice|half second', `<path d="M3 6l11 10L3 26zM15 6l14 10-14 10z" fill="#ffe14a" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/>`],
+  cheap: ['cost|earn|round early', `<path d="M4 4h12l13 13-12 12L4 16z" fill="#59d94a" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.5" fill="#fff" stroke="${K}" stroke-width="1.5"/>`],
+  many: ['', `<g stroke="${K}" stroke-width="2" stroke-linejoin="round" fill="#e8eefc"><path d="M3 24 18 9l-4-1 14-5-5 14-1-4L7 28z"/><path d="M17 27l7-7-2-1 8-2-3 7-1-2-6 7z"/></g>`],
+};
+const drawn = u => { const t = u[1].toLowerCase(); for (const k in DRAW) if (new RegExp(DRAW[k][0]).test(t)) return '<svg viewBox="0 0 32 32">' + DRAW[k][1] + '</svg>'; };
 const POW = k => { const p = stats({ k, A: 0, B: 4 }).power; return p ? p.name : ''; };
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -28,7 +51,7 @@ let W = null, IC = {}, demo = null;   // 3D world, card pictures, the battle beh
 
 /* ---------- home ---------- */
 function home(msg = '') {
-  G = null; R = null; V = null; busy = false; layout(); backdrop(); setMood(0);
+  G = null; R = null; V = null; pick = null; busy = false; layout(); backdrop(); setMood(0);
   const inv = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5), rec = mem.get('rec', { wins: 0, games: 0, best: 0 });
   const invited = inv.length === 5, snd = mem.get('sound', true);
   app.innerHTML = `<div class="home"><h1>Tower Wars</h1><p class="tag">Summon the gods. Crush your friends.</p><div class="grow"></div>
@@ -52,12 +75,14 @@ const seedFor = m => { let s; do s = Math.floor(Math.random() * 1e9); while (s %
 const kit = () => { const k = (mem.get('kit3', null) || STARTERS).filter(x => TOWERS[x]); return k.length === 3 ? k : STARTERS; };
 const full4 = () => { const k = kit(); return [...k, bonusFor(k)]; };
 let pick = null;
+// every hero on the left, and all 4 tiers of the one you tapped on the right
 function kitScreen(back) {
-  if (!pick) pick = { list: [...kit()], see: kit()[0], back }; const P = pick, t = TOWERS[P.see], has = P.list.includes(P.see), left = 3 - P.list.length, path = (n, p) => `<div class="path"><b>Path ${n}</b>${p.map(u => `<div><span>${u[0]}</span><small>${u[1]}</small></div>`).join('')}</div>`;
-  app.innerHTML = `<div class="home kit"><div class="box"><h2>Pick your 3 heroes</h2><div class="cards all">${Object.keys(TOWERS).map(k => `<button class="card${P.see === k ? ' on' : ''}${P.list.includes(k) ? ' has' : ''}" data-kit="${k}"><img src="${IC[k]}" alt="" draggable="false"${/tack|mines|plane|argo/.test(k) ? ' data-low' : ''}><span>${TOWERS[k].name}</span><b>${TOWERS[k].cost}</b></button>`).join('')}</div>
-    <div class="about"><b>${t.name}</b> ${t.info}</div><div class="paths">${path(1, t.A)}${path(2, t.B)}</div>
-    <div class="pair"><button class="${has ? 'red' : 'green'}" data-a="kitadd"${!has && !left ? ' disabled' : ''}>${has ? 'Take out' : left ? 'Bring it' : 'Take one out first'}</button><button class="gold" data-a="kitrandom">Surprise me</button></div>
-    <button class="big green" data-a="kitdone"${left ? ' disabled' : ''}>${left ? 'Pick ' + left + ' more' : 'Done'}</button></div></div>`;
+  const fresh = !pick; if (fresh) { pick = { list: [...kit()], see: kit()[0], back }; demo = null; layout();
+    app.innerHTML = `<div class="hbar"><button class="grey" data-a="kitdone" id="hback">Back</button><h2>Heroes</h2><button class="blue" data-a="kitguide">Balloons</button></div><div class="hgrid">${Object.keys(TOWERS).map(k => `<button data-kit="${k}"><img src="${IC[k]}" alt="" draggable="false"><span>${TOWERS[k].name}</span></button>`).join('')}</div><div class="hview"></div>`; }
+  const P = pick, k = P.see, t = TOWERS[k], has = P.list.includes(k), left = 3 - P.list.length, step = (u, p, i) => `<div class="step"><div class="pic">${drawn(u)}</div><b>${u[0]}</b><p>${u[1]}</p><em>${COIN}${u[2]}</em></div>`;
+  $$('[data-kit]').forEach(e => { e.classList.toggle('on', e.dataset.kit === k); e.classList.toggle('has', P.list.includes(e.dataset.kit)); });
+  $('.hview').innerHTML = `<div class="hhead"><img src="${IC[k]}" alt=""><div><b>${t.name}</b><p>${t.info}</p></div><em>${COIN}${t.cost}</em><button class="${has ? 'red' : 'green'}" data-a="kitadd"${!has && !left ? ' disabled' : ''}>${has ? 'Take out' : left ? 'Bring it' : 'Team is full'}</button></div><div class="tiers">${[0, 1, 2, 3].map(i => `<div class="tier"><h3>Tier ${i + 1}</h3>${step(t.A[i], 'A', i)}${step(t.B[i], 'B', i)}</div>`).join('')}</div>`;
+  const b = $('#hback'); put(b, left ? 'Pick ' + left + ' more' : 'Back'); b.disabled = left > 0; if (fresh) fit();
 }
 /* ---------- every balloon and how to beat it ---------- */
 const GUIDE = [['blue', 'Red to blue. 1 to 5 layers, faster each time'], ['soot', 'Rocks can\u2019t hurt it. Use spears or magic'], ['frost', 'Ice can\u2019t freeze it. Anything else works'], ['metal', 'Spears bounce off. Soot hides inside'], ['stripe', 'Rocks and ice fail. Use spears'], ['prism', 'Fast, with 2 Stripes hiding inside'], ['stone', 'Takes 10 hits to crack. Use big damage'], ['camo', 'Most heroes can\u2019t see it. Get Hades'], ['regrow', 'Grows its layers back. Pop it quickly'], ['blimp', '200 hits. The Argo ship hunts these'], ['warship', '700 hits, then 4 Blimps fly out'], ['colossus', '4,000 hits, then 3 Warships. Good luck']];
@@ -67,7 +92,7 @@ function guide(win) {
   app.innerHTML = `<div class="home guide"><div class="box"><h2>${win ? 'How to win' : 'Balloon guide'}</h2><div class="glist">${win ? WIN.map(([k, n, t]) => `<div><img src="${IC[k]}" alt=""><p><b>${n}</b><span>${t}</span></p></div>`).join('') : GUIDE.map(([k, t]) => `<div><img src="${IC[k]}" alt=""><p><b>${k === 'blue' ? 'Colors' : k === 'camo' ? 'Camo' : k === 'regrow' ? 'Regrow' : MONSTERS[k].name}</b><span>${t}</span></p></div>`).join('')}</div><div class="pair"><button class="blue" data-a="${win ? 'guide' : 'win'}">${win ? 'Balloons' : 'How to win'}</button><button class="green" data-a="home">Got it</button></div></div></div>`;
 }
 /* ---------- pick a map and a rival, earn up to 3 stars on each ---------- */
-const LEVELS = { easy: { name: 'Easy', text: 'Rival gets less gold', skill: 0.55, purse: 0.76 }, medium: { name: 'Medium', text: 'A fair fight', skill: 0.85, purse: 0.88 }, hard: { name: 'Hard', text: 'Rival gets more gold', skill: 1.2, purse: 1.2 } };
+const LEVELS = { easy: { name: 'Easy', text: 'Rival gets less gold', skill: 0.55, purse: 0.76 }, medium: { name: 'Medium', text: 'A fair fight', skill: 0.85, purse: 0.88 }, hard: { name: 'Hard', text: 'Rival gets more gold', skill: 1.15, purse: 1.1 } };
 const STAR = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>`;
 const stars = (m, l) => (mem.get('stars', {}) || {})[m + l] || 0, starCount = () => Object.values(mem.get('stars', {}) || {}).reduce((a, b) => a + b, 0);
 function maps() {
@@ -162,7 +187,7 @@ function begin(j) {
 
 /* ---------- room screen ---------- */
 function lobby(j) {
-  if (pick) return; G = null; V = null; layout(); backdrop(); const host = j.host === j.me, full = j.players.length > 5, bots = j.players.filter(p => p.bot).length;
+  if (pick || R.view === 'guide') return; G = null; V = null; layout(); backdrop(); const host = j.host === j.me, full = j.players.length > 5, bots = j.players.filter(p => p.bot).length;
   if (R.view !== 'lobby') {
     R.view = 'lobby';
     app.innerHTML = `<div class="lobby"><div class="box"><button class="code" data-c="code">${codeHTML(R.code)}</button><p class="or">Tap the code to copy it</p>
@@ -241,7 +266,7 @@ function showFoe() { let s = target(); if (s === null) s = G.shownSlot ?? (G.P.f
 /* battles are always played sideways: on an upright phone the whole screen is turned */
 let rot = false, LW = innerWidth, LH = innerHeight;
 function layout() {
-  const on = !!G || !!V; rot = on && innerHeight > innerWidth; LW = rot ? innerHeight : innerWidth; LH = rot ? innerWidth : innerHeight; const s = document.body; s.classList.toggle('battle', on); s.classList.toggle('vs', !!V && !G); s.classList.toggle('rot', rot); s.classList.toggle('narrow', LW / Math.max(0.78, Math.min(2, Math.min(LW / 660, LH / 393))) < 760);
+  const on = !!G || !!V || !!pick; rot = on && innerHeight > innerWidth; LW = rot ? innerHeight : innerWidth; LH = rot ? innerWidth : innerHeight; const s = document.body; s.classList.toggle('battle', on); s.classList.toggle('vs', !!V && !G); s.classList.toggle('hs', !!pick); s.classList.toggle('rot', rot); s.classList.toggle('narrow', LW / Math.max(0.78, Math.min(2, Math.min(LW / 660, LH / 393))) < 760);
   s.style.setProperty('--w', LW + 'px'); s.style.setProperty('--hh', LH + 'px'); s.style.setProperty('--k', Math.max(0.78, Math.min(2, Math.min(LW / 660, LH / 393))).toFixed(3));
 }
 const at = e => rot ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY };
@@ -264,12 +289,12 @@ const kindName = k => { const [a, m = ''] = k.split('_'); return (m.includes('c'
 function land(slot, b, k, src, n) { if (!b || b.dead || !b.recv) return; b.recv(k, src, n); if (!G) return; if (slot === G.slot && G.news.length < 2) { say(nameOf(src) + ' sent ' + n + ' ' + kindName(k) + '!', 2); sfx('alarm'); } }
 function attack(i) {
   const s = SENDS[i], b = G.me, f = b.form(s), to = target(), m = MONSTERS[s.k].big ? '' : G.mod; if (to === null) return;
-  if (Math.max(1, b.wave) < s.from) return warn(MONSTERS[s.k].name + ' unlocks in round ' + s.from); const r = b.send(s, to, m); if (r === 'wait') return warn('5 attacks are lined up already'); if (r) return warn(short(b, MONSTERS[s.k].name, b.price(s, m)));
+  if (b.reach < s.from) return warn(MONSTERS[s.k].name + ' unlocks in round ' + s.from); const r = b.send(s, to, m); if (r === 'wait') return warn('5 attacks are lined up already'); if (r) return warn(short(b, MONSTERS[s.k].name, b.price(s, m)));
   sfx('send'); const g = b.gain(s); G.warn = { s: 'Sent ' + f.n + ' to ' + nameOf(to) + '. Income ' + (g >= 0 ? '+' + g : g), t: performance.now() + 1800 }; if (G.learn === 5) coach(6);
 }
 function say(t, s = 3) { if (t.length > 27) { G.warn = { s: t, t: performance.now() + s * 1000 }; return; } if (s <= 1.5) { G.news = []; G.said = 0; } G.news.push({ t, s }); if (G.news.length > 3) G.news.splice(1, 1); }
 function fit() {
-  if (!W) return; if (!G && !V) return W.resize(innerWidth, innerHeight, { x: Math.max(6, innerWidth / 2 - 260), y: 120, w: Math.min(innerWidth - 12, 520), h: Math.max(200, innerHeight * 0.5) });
+  if (!W) return; if (pick) return W.resize(LW, LH, { x: LW * 0.3, y: 0, w: LW * 0.4, h: LH }); if (!G && !V) return W.resize(innerWidth, innerHeight, { x: Math.max(6, innerWidth / 2 - 260), y: 120, w: Math.min(innerWidth - 12, 520), h: Math.max(200, innerHeight * 0.5) });
   const f = rectOf($('#field')); W.resize(LW, LH, { x: f.left + 1, y: f.top + 1, w: f.width - 2, h: f.height - 2 });
 }
 const life = (e, v) => { const q = Math.max(0, v / HEARTS); if (e._q === q) return; e._q = q; e.style.transform = 'scaleX(' + q + ')'; e.style.background = `hsl(${Math.round(q * 115)} 85% 48%)`; };
@@ -281,8 +306,8 @@ function hud() {
   $$('[data-mod]').forEach(e => { const m = e.dataset.mod, ok = b.modOk(m), on = G.mod.includes(m); put(e.querySelector('small'), ok ? on ? 'On' : 'Off' : 'Round ' + MODS[m].from); e.className = 'mod' + (on ? ' on' : ok ? '' : ' lock'); });
   const h = $('#hint'), late = G.warn && now < G.warn.t;
   $('#news').hidden = !G.sel; if (G.sel) {
-    const w = G.sel; put($('#news'), late ? G.warn.s : TOWERS[w.k].name + '.' + skills(w));
-    $$('[data-up]').forEach(e => { const p = e.dataset.up, s = b.step1(w, p), n = w[p] || 0; put(e.querySelector('span'), s.max ? 'Maxed out' : s.name); put(e.querySelector('small'), s.max ? TOWERS[w.k][p][3][0] : s.text); put(e.querySelector('b'), s.max ? 'Top power' : s.lock ? 'Locked' : s.cost + ' gold'); e.querySelectorAll('u').forEach((u, i) => u.className = i < n ? 'on' : ''); e.className = 'up' + (s.max ? ' own' : s.lock ? ' lock' : b.gold < s.cost ? ' poor' : '') + (n === 3 ? ' max' : ''); }); put($('[data-a=sell] span'), 'Sell ' + b.sellFor(w)); put($('.face small'), (w.p || 0) + (w.p === 1 ? ' pop' : ' pops')); const aim = stats(w).W.some(g => !g.all && !g.mine), tg = $('[data-a=target]'); put(tg.querySelector('span'), aim ? AIMS[w.tg || 0] : 'All'); tg.classList.toggle('dim', !aim);
+    const w = G.sel; put($('#news'), late ? G.warn.s : stats(w).fly && !w.chase ? 'Tap your map to send Hermes there' : TOWERS[w.k].name + '.' + skills(w));
+    $$('[data-up]').forEach(e => { const p = e.dataset.up, s = b.step1(w, p), n = w[p] || 0; put(e.querySelector('span'), s.max ? 'Maxed out' : s.name); put(e.querySelector('small'), s.max ? TOWERS[w.k][p][3][0] : s.text); put(e.querySelector('b'), s.max ? 'Top power' : s.lock ? 'Locked' : s.cost + ' gold'); e.querySelectorAll('u').forEach((u, i) => u.className = i < n ? 'on' : ''); e.className = 'up' + (s.max ? ' own' : s.lock ? ' lock' : b.gold < s.cost ? ' poor' : '') + (n === 3 ? ' max' : ''); }); put($('[data-a=sell] span'), 'Sell ' + b.sellFor(w)); put($('.face small'), (w.p || 0) + (w.p === 1 ? ' pop' : ' pops')); const aim = stats(w).W.some(g => !g.all && !g.mine), tg = $('[data-a=target]'); put(tg.querySelector('span'), stats(w).fly ? w.chase ? 'Chase' : 'Follow' : aim ? AIMS[w.tg || 0] : 'All'); tg.classList.toggle('dim', !aim);
   } else {
     put(h, ghost ? G.late ? 'You\u2019re in the next game. Watch the battle!' : 'Your temple fell. Watch who survives!' : wait > 0 ? 'Starting in ' + wait + '. Place your heroes!' : late ? G.warn.s
       : G.tool ? b.gold < b.cost(G.tool) ? short(b, TOWERS[G.tool].name, b.cost(G.tool)) : TOWERS[G.tool].name + ': ' + TOWERS[G.tool].info : G.line || tip(b) || (b.towers.length < 2 ? 'Drag a hero onto your side' : many && b.sent < 2 ? 'Tap Next rival to switch who you attack' : coming(b)));
@@ -293,11 +318,11 @@ function hud() {
   const P = b.powers(); $$('[data-power]').forEach(e => { const p = P.find(p => p.id === e.dataset.power); put(e.querySelector('em'), p ? p.ready ? p.ready > 1 ? '\u00d7' + p.ready : '' : Math.ceil(p.left) : ''); e.querySelector('i').style.transform = 'scaleX(' + (p && !p.ready ? p.left / p.cool : 0) + ')'; e.className = 'pw gold' + (p ? p.ready ? '' : ' dim' : ' off'); });
   const fill = (e, cost, lock) => { const q = b.dead || lock ? 0 : Math.min(1, b.gold / cost); e.querySelector('i').style.transform = 'scaleY(' + (1 - q) + ')'; e.classList.toggle('poor', q < 1); e.classList.toggle('shut', !!lock); };
   $$('[data-tool]').forEach(e => { const k = e.dataset.tool, c = b.cost(k); put(e.querySelector('b'), c); fill(e, c); e.classList.toggle('on', G.tool === k); });
-  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = Math.max(1, b.wave) < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('b'), lock ? 'Round' : c); e.classList.toggle('lng', !lock && c > 999); e.classList.toggle('xl', !lock && c > 9999); put(e.querySelector('u'), lock ? s.from : g > 0 ? '+' + g : g); e.querySelector('u').className = lock ? 'rd' : g < 0 ? 'bad' : g ? '' : 'nil'; fill(e, c, lock); });
+  $$('[data-send]').forEach(e => { const s = SENDS[+e.dataset.send], lock = b.reach < s.from, m = MONSTERS[s.k].big ? '' : G.mod, c = b.price(s, m), g = b.gain(s); put(e.querySelector('b'), lock ? 'Round' : c); e.classList.toggle('lng', !lock && c > 999); e.classList.toggle('xl', !lock && c > 9999); put(e.querySelector('u'), lock ? s.from : g > 0 ? '+' + g : g); e.querySelector('u').className = lock ? 'rd' : g < 0 ? 'bad' : g ? '' : 'nil'; fill(e, c, lock); });
 }
 function coming(b) { const n = b.next(), names = []; for (const [k, , m] of n.k) { const s = (m.includes('c') ? 'Camo ' : '') + MONSTERS[k].name; if (!names.includes(s)) names.push(s); } return 'Round ' + n.w + ' in ' + n.s + ': ' + names.slice(0, 3).join(', '); }
 // tells you what you are missing when it matters
-function tip(b) { const T = b.towers; return b.mons.some(m => m.camo) && !T.some(w => w.sight || stats(w).camo) ? 'Camo! Get Hades or a camo upgrade' : b.mons.some(m => m.k === 'metal') && !T.some(w => !misses(w).includes('metal') && stats(w).W.length) ? 'Metal! Get Cyclops, Talos or an upgrade' : ''; }
+function tip(b) { const T = b.towers; return b.mons.some(m => m.camo) && !T.some(w => w.sight || stats(w).camo) ? 'Camo! Get Hades or a camo upgrade' : b.mons.some(m => m.k === 'metal') && !T.some(w => !misses(w).includes('metal') && stats(w).W.length) ? 'Metal! Get Cyclops or a metal upgrade' : ''; }
 const tell = s => { G.warn = { s, t: performance.now() + 1500 }; };
 const warn = s => { G.warn = { s, t: performance.now() + 1600 }; sfx('no'); };
 
@@ -334,6 +359,7 @@ function step() {
   const sims = [G.slot, ...Object.keys(G.ai).map(Number)], foes = s => G.P.filter(p => p.slot !== s && G.B[p.slot] && !G.B[p.slot].dead).map(p => p.slot);
   // a rival just used a boost: the best clue for when to strike
   for (const p of G.P) { const f = G.B[p.slot]; if (p.slot === G.slot || !f) continue; const was = f.told; f.told = f.boosts; if (was > f.boosts && !f.dead && !G.me.dead) G.warn = { s: nameOf(p.slot) + ' used a boost! ' + (f.boosts ? f.boosts + ' left' : 'None left'), t: performance.now() + 3200 }; }
+  const foe = target(); G.me.foe = foe === null ? undefined : foe;
   for (const s of sims) { G.B[s].step(); if (G.ai[s]) G.ai[s].think(foes(s), q => G.B[q]); }
   // attacks show right away here and also go through the room
   for (const s of sims) if (G.B[s].evs.length) { for (const e of G.B[s].evs) { land(e.to, G.B[e.to], e.k, s, e.n); if (R) R.out.push({ src: s, ...e }); } G.B[s].evs = []; }
@@ -418,16 +444,17 @@ addEventListener('pointerdown', e => {
   if (d.kit) { pick.see = d.kit; sfx('tick'); return kitScreen(); }
   if (d.map) { mem.set('map', +d.map); sfx('tick'); return maps(); }
   switch (d.a) {
-    case 'home': return home();
+    case 'home': if (R && R.r) { R.view = ''; return lobby(R.r); } return home();
     case 'guide': sfx('tick'); return guide();
     case 'win': sfx('tick'); return guide(true);
     case 'kit': pick = null; sfx('tick'); return kitScreen($('.maps') ? 'maps' : $('.lobby') ? 'room' : 'home');
     case 'vrandom': { if (V.ready) return; V.list = randomKit(); V.see = ''; sfx('coin'); vsKit(); return vsHud(); }
     case 'vready': { if (V.ready || V.list.length < 3) return; V.ready = true; sfx('up'); mem.set('kit3', V.list); if (V.start) { const g = V; const tryIt = n => rpc('ready', { p_code: R.code, p_secret: SID }).then(() => { nextSync = 0; }, () => { if (n && V === g) setTimeout(() => tryIt(n - 1), 700); }); tryIt(5); } else goSolo(); return vsHud(); }
     case 'vquit': if (!V.quit) { V.quit = performance.now() + 2500; return vsHud(); } if (V.start) return leave(); V = null; layout(); return maps();
+    case 'kitguide': { const l = pick; if (l.list.length === 3) mem.set('kit3', l.list); pick = null; layout(); backdrop(); fit(); guide(); if (R) R.view = 'guide'; return; }
     case 'kitadd': { const i = pick.list.indexOf(pick.see); if (i >= 0) pick.list.splice(i, 1); else if (pick.list.length < 3) pick.list.push(pick.see); sfx(i >= 0 ? 'tick' : 'build'); return kitScreen(); }
     case 'kitrandom': { pick.list = randomKit(); pick.see = pick.list[0]; sfx('coin'); return kitScreen(); }
-    case 'kitdone': { mem.set('kit3', pick.list); const b = pick.back; pick = null; sfx('up'); if (b === 'room' && R) { R.view = ''; return R.r && R.r.phase === 'play' ? sync() : lobby(R.r); } return b === 'maps' ? maps() : home(); }
+    case 'kitdone': { mem.set('kit3', pick.list); const b = pick.back; pick = null; layout(); sfx('up'); if (b === 'room' && R) { R.view = ''; return R.r && R.r.phase === 'play' ? sync() : lobby(R.r); } return b === 'maps' ? maps() : home(); }
     case 'solo': return mem.get('learned2', false) ? maps() : solo('easy', true);
     case 'speed': G.speed = G.speed % 3 + 1; mem.set('speed', G.speed); return put(el, G.speed + 'x');
     case 'learn': return solo('easy', true);
@@ -451,11 +478,12 @@ addEventListener('pointerdown', e => {
   else if (d.tool) { if (b.dead) return; if (G.sel) { G.sel = null; drawStrip(); } const same = G.tool === d.tool; G.tool = d.tool; G.drag = { k: d.tool, id: e.pointerId, x: e.clientX, y: e.clientY, same, over: null }; }
   else if (d.up) { const w = G.sel, s = b.step1(w, d.up); if (b.upgrade(w, d.up)) { G.warn = null; sfx('up'); $('.face img').src = W.portrait(w); say(s.name + '!', 1.5); if (G.learn === 4) coach(5); } else if (s.max) warn('This path is maxed out'); else warn(s.lock ? 'Only one path can go past step 2' : short(b, s.name, s.cost)); }
   else if (d.a === 'sell') { b.sell(G.sel); G.sel = null; sfx('coin'); drawCards(); }
-  else if (d.a === 'target') { const w = G.sel, r = rectOf(el), back = at(e).x < r.left + r.width / 2; if (!stats(w).W.some(g => !g.all && !g.mine)) return warn(TOWERS[w.k].name + ' hits everything around'); w.tg = ((w.tg || 0) + (back ? 3 : 1)) % 4; sfx('tick'); }
+  else if (d.a === 'target') { const w = G.sel, r = rectOf(el), back = at(e).x < r.left + r.width / 2; if (stats(w).fly) { if (!stats(w).chase) return warn('Pursuit lets Hermes chase by himself'); w.chase = !w.chase; sfx('tick'); return hud(); } if (!stats(w).W.some(g => !g.all && !g.mine)) return warn(TOWERS[w.k].name + ' hits everything around'); w.tg = ((w.tg || 0) + (back ? 3 : 1)) % 4; sfx('tick'); }
   else if (field && !b.dead) {
     const m = at(e), p = W.tileAt(m.x, m.y), q = W.tileAt(m.x, m.y + 9), w = !p.right && (b.at(q.c, q.r, 0.62) || b.at(p.c, p.r, 0.62)) || null; if (p.right && !G.sel && !G.tool) return;
     if (G.learn === 3) { if (w === G.can) { G.sel = w; drawCards(); coach(4); } return; }
-    if (w) { G.warn = null; G.sel = G.sel === w ? null : w; G.tool = null; drawCards(); }
+    if (G.sel && stats(G.sel).fly && !p.right && (!w || w === G.sel)) { const s = G.sel; s.tx = Math.max(0.2, Math.min(COLS - 0.2, p.c + 0.5)); s.ty = Math.max(0.2, Math.min(ROWS - 0.2, p.r + 0.5)); s.chase = false; G.steer = e.pointerId; sfx('tick'); }
+    else if (w) { G.warn = null; G.sel = G.sel === w ? null : w; G.tool = null; drawCards(); }
     else if (G.tool && !p.right) { G.drag = { k: G.tool, id: e.pointerId, x: e.clientX, y: e.clientY, tap: 1, over: null }; const t = e.pointerType; aimAt({ pointerType: 'mouse', clientX: e.clientX, clientY: e.clientY }); G.drag.type = t; }
     else if (G.sel) { G.sel = null; drawCards(); }
     else if (b.free(p.c, p.r)) warn('Pick a hero on the left first');
@@ -464,8 +492,8 @@ addEventListener('pointerdown', e => {
 });
 // save right away online, so a refresh never undoes a move
 function keep() { if (G && G.online && R && !G.me.dead) mem.set('save', { code: R.code, game: G.game, last: R.last, out: R.out, pend: R.pend, board: G.me.save() }); }
-addEventListener('pointermove', e => { if (!G || !G.drag || e.pointerId !== G.drag.id) return; const d = G.drag; if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) return; d.moved = true; aimAt(e); });
-addEventListener('pointerup', e => { if (!G || !G.drag || e.pointerId !== G.drag.id) return; const d = G.drag; if (d.moved || d.tap) { const hadTap = d.tap && !d.moved; if (hadTap) d.moved = false; place(); } else { G.drag = null; if (d.same) G.tool = null; } hud(); keep(); });
+addEventListener('pointermove', e => { if (G && G.steer === e.pointerId && G.sel) { const m = at(e), p = W.tileAt(m.x, m.y); if (!p.right) { G.sel.tx = Math.max(0.2, Math.min(COLS - 0.2, p.c + 0.5)); G.sel.ty = Math.max(0.2, Math.min(ROWS - 0.2, p.r + 0.5)); } return; } if (!G || !G.drag || e.pointerId !== G.drag.id) return; const d = G.drag; if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) return; d.moved = true; aimAt(e); });
+addEventListener('pointerup', e => { if (G && G.steer === e.pointerId) { G.steer = null; keep(); } if (!G || !G.drag || e.pointerId !== G.drag.id) return; const d = G.drag; if (d.moved || d.tap) { const hadTap = d.tap && !d.moved; if (hadTap) d.moved = false; place(); } else { G.drag = null; if (d.same) G.tool = null; } hud(); keep(); });
 addEventListener('pointercancel', () => { if (G) G.drag = null; });
 // a friend points their camera at this and lands in the room
 async function qrCode(link) { const { default: make } = await import('./qr.js'), q = make(0, 'M'); q.addData(link); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`; return `<div class="qr"><svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="QR code to join this room"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#10152e" shape-rendering="crispEdges"/></svg></div>`; }
