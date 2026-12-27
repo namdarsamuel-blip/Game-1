@@ -353,13 +353,18 @@ export class World {
     this.left.draw(dt, ui); if (this.duo) this.right.draw(dt, ui2); const c = this.cam, S = this.scene, now = performance.now() / 1000;
     if (this.quake > 0 && this.home) { this.quake = Math.max(0, this.quake - dt); c.position.x += Math.sin(now * 71) * this.quake * 0.16; c.position.z += Math.cos(now * 57) * this.quake * 0.16; c.updateMatrixWorld(); this.r.render(S, c); c.position.copy(this.home); c.updateMatrixWorld(); } else this.r.render(S, c);
   }
+  // the picture of one hero exactly as upgraded
+  portrait(w) {
+    const l = Math.max(w.A || 0, w.B || 0), alt = (w.B || 0) > (w.A || 0) && !PURE.has(w.k), id = w.k + l + alt, P = this.pics = this.pics || {}; if (P[id]) return P[id];
+    return P[id] = this.icons(168, w.k, l, alt)[w.k];
+  }
   /* small pictures of each model for the cards */
-  icons(px = 168) {
+  icons(px = 168, only, lv, alt) {
     const out = {}, S = new T.Scene(), c = new T.PerspectiveCamera(24, 1, 0.1, 20); S.environment = this.env; S.environmentIntensity = 0.75; S.add(new T.HemisphereLight(0xdcecff, 0xb0a080, 1.1)); const d = new T.DirectionalLight(0xffe8c0, 3.1); d.position.set(-2, 5, 4); S.add(d);
     const r = this.r, pr = r.getPixelRatio(), sz = r.getSize(new T.Vector2()); r.setPixelRatio(1); r.setSize(px, px, false); r.setClearColor(0, 0);
     const cv = document.createElement('canvas'); cv.width = cv.height = px; const g = cv.getContext('2d');
-    for (const k of [...Object.keys(TOWERS), ...Object.keys(MONSTERS), 'camo', 'regrow']) {
-      const tw = TOWERS[k], big = MONSTERS[k] && MONSTERS[k].big, o = tw ? towerModel(k, k === 'titan' ? 2 : 1) : new T.Mesh(k === 'camo' ? balloonGeo('green', 1) : k === 'regrow' ? balloonGeo('yellow', 0, 1) : balloonGeo(k), gloss); if (o.lean) { o.lean.rotation.x = 0; o.lean.position.set(0, 0.12, 0); } if (k === 'plane') o.head.position.set(0, 0.85, 0); o.rotation.y = tw ? -1.15 : big ? -0.75 : -1.05; S.add(o);
+    for (const k of only ? [only] : [...Object.keys(TOWERS), ...Object.keys(MONSTERS), 'camo', 'regrow']) {
+      const tw = TOWERS[k], big = MONSTERS[k] && MONSTERS[k].big, o = tw ? towerModel(k, only ? lv : k === 'titan' ? 2 : 1, alt) : new T.Mesh(k === 'camo' ? balloonGeo('green', 1) : k === 'regrow' ? balloonGeo('yellow', 0, 1) : balloonGeo(k), gloss); if (o.lean) { o.lean.rotation.x = 0; o.lean.position.set(0, 0.12, 0); } if (k === 'plane') o.head.position.set(0, 0.85, 0); o.rotation.y = tw ? -1.15 : big ? -0.75 : -1.05; S.add(o);
       const [y, z] = { tack: [0.78, 3.5], mines: [0.86, 3.4], plane: [0.86, 3.9], argo: [0.78, 4.3], titan: [1.02, 3.9], mage: [1.04, 3.3], mortar: [1.18, 3.7], shadow: [1, 3.3], poison: [0.98, 3.2], laser: [0.98, 3.2], zapper: [0.94, 3.3], metal: [0.75, 3], stone: [0.68, 2.6] }[k] || (tw ? [0.94, 3] : big ? [0.92, 4.1] : [0.64, 2.4]); c.position.set(0, y + 0.95 * z / 2.7, z); c.lookAt(0, y, 0); r.render(S, c); g.clearRect(0, 0, px, px); g.drawImage(r.domElement, 0, 0); out[k] = cv.toDataURL(); S.remove(o);
     }
     r.setPixelRatio(pr); r.setSize(sz.x, sz.y, false); this.key = ''; return out;
