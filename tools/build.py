@@ -1,7 +1,7 @@
 # Turns the raw pull into small fast files for the site
 import json,re,collections,datetime,os,unicodedata
 H=os.path.dirname(os.path.abspath(__file__)); OUT=H+'/../data/'; d=json.load(open('/tmp/jw.json')); L=json.load(open(H+'/lists.json'))
-assert len(d)>13000,'pull too small, keeping yesterday'
+RT=json.load(open(H+'/ratings.json')); assert len(d)>13000,'pull too small, keeping yesterday'
 SV=[('Netflix',['netflix','netflixbasicwithads']),('Prime Video',['amazonprime','amazonprimevideowithads']),('HBO Max',['max','maxads']),('Hulu',['hulu']),('Disney+',['disneyplus']),('Paramount+',['paramountpluspremium','paramountplusessential','paramountplus']),('Peacock',['peacocktv','peacocktvpremium']),('Apple TV',['appletvplus']),('Starz',['starz']),('MGM+',['epix']),('Shudder',['shudder']),('AMC+',['amcplus']),('Criterion',['criterionchannel']),('Tubi',['tubitv']),('Pluto TV',['plutotv']),('Roku Channel',['rokuchannel']),('YouTube free',['youtubefree']),('Kanopy',['kanopy']),('Hoopla',['hoopla'])]
 TS={t:i for i,(n,ts) in enumerate(SV) for t in ts}
 norm=lambda s:re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFKD',s.lower().replace('&','and')).encode('ascii','ignore').decode())
@@ -45,9 +45,10 @@ for i,n in enumerate(M):
       if rent is None or v<rent: rent=v;ru=[o['package']['clearName'],o['standardWebURL']]
   cast=[(x['name'],x['characterName']) for x in c['credits'] if x['role']=='ACTOR' and 'uncredited' not in (x['characterName'] or '')]; dr=[x['name'] for x in c['credits'] if x['role']=='DIRECTOR'][:2]
   po=c['posterUrl'].split('/')[2]; g=[GK.index(x['shortName']) for x in c['genres'] if x['shortName'] in GN]
-  rows.append([int(n['id'][2:]),c['title'],c['originalReleaseYear'],c['runtime'],c['ageCertification'] or '',g,s['imdbScore'],round((s['imdbVotes'] or 0)/1000),s['tomatoMeter'],int(po),mask,rent,[pid(x) for x in dr],[pid(a) for a,_ in cast[:6]],prank[i]])
+  X_=RT.get(c['externalIds']['imdbId'],[None]*6)
+  rows.append([int(n['id'][2:]),c['title'],c['originalReleaseYear'],c['runtime'],c['ageCertification'] or '',g,s['imdbScore'],round((s['imdbVotes'] or 0)/1000),s['tomatoMeter'] if s['tomatoMeter'] is not None else X_[5],int(po),mask,rent,[pid(x) for x in dr],[pid(a) for a,_ in cast[:6]],prank[i],round((s.get('tmdbScore') or 0)*10) or None,X_[0],X_[2],X_[4],1 if s.get('certifiedFresh') else 0])
   b=c['backdrops'][0]['backdropUrl'].split('/')[2] if c['backdrops'] else None
-  k_=int(n['id'][2:]); det[k_%160][k_]=[c['shortDescription'],url,ru,cast[:10],c['externalIds']['imdbId'],b,c['fullPath']]
+  k_=int(n['id'][2:]); det[k_%160][k_]=[c['shortDescription'],url,ru,cast[:10],c['externalIds']['imdbId'],b,c['fullPath'],[s['imdbVotes'],X_[1],X_[3]]]
 # taste space: learned from MovieLens 32M ratings. Movies it doesn't know get a position predicted from their people, genres and era
 import numpy as np
 z=np.load(H+'/taste.npz'); T={k:i for i,k in enumerate(z['imdb'])}; ZX=z['X'].astype(np.float32)/127; D=ZX.shape[1]
