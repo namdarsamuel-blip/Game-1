@@ -141,9 +141,10 @@ let PN=[],PC=[];
 function addMovies(L){const n=M.length;L.forEach((a,k)=>{const m=mv(a);m.i=n+k;m.pt=plain(m.t);ID.set(m.id,m);M.push(m)});PN=DB.people.map(plain);PC=new Int32Array(DB.people.length);M.forEach(m=>{m.dir.forEach(p=>PC[p]+=m.v);m.cast.forEach(p=>PC[p]+=m.v)})}
 // the first 5,000 show right away, the rest and the taste data land behind it
 async function rest(){const get=async(u,t)=>{for(let i=0;i<5;i++)try{const r=await fetch(u+'?'+DB.at);if(!r.ok)throw 0;return await r[t]()}catch{await new Promise(r=>setTimeout(r,1500*(i+1)))}};get('data/taste.bin','arrayBuffer').then(b=>{if(b){TX=new Int8Array(b);dirty();if(tab==='foryou'&&vcount())refill()}});const o=await get('data/more.json','json');if(o){for(const p of o.people)DB.people.push(p);addMovies(o.m);dirty();if((tab==='browse'||tab==='lists')&&scrollY<40&&$('#sheet').hidden){tab==='lists'&&!F.list?listsV():results()}if(tab==='saved')mine(1)}}
-(async()=>{for(let i=0;;i++)try{const r=await fetch('data/index.json?v=2');if(!r.ok)throw 0;DB=await r.json();break}catch{if(i>3){app.innerHTML='<p class="empty">Couldn’t load. Pull down to refresh.</p>';return}await new Promise(r=>setTimeout(r,800))}
- addMovies(DB.m);DB.m=null;
- const U=new URLSearchParams(location.search),mt=U.get('me');if(mt&&/^[a-f0-9]{32}$/.test(mt)){if(mt!==store.get('token')){store.set('token',mt);store.set('synced',0)}history.replaceState(null,'',location.pathname)}rest();syncTaste();
+(async()=>{const ready=new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',r):r()); // feed.js has to be in before anything starts
+ for(let i=0;;i++)try{const r=await fetch('data/index.json?v=2');if(!r.ok)throw 0;DB=await r.json();break}catch{if(i>3){app.innerHTML='<p class="empty">Couldn’t load. Pull down to refresh.</p>';return}await new Promise(r=>setTimeout(r,800))}
+ await ready;addMovies(DB.m);DB.m=null;
+ const U=new URLSearchParams(location.search),mt=U.get('me');if(mt&&/^[a-f0-9]{32}$/.test(mt)){if(mt!==store.get('token')){store.set('token',mt);store.set('synced',0)}history.replaceState(null,'',location.pathname)}rest();syncTaste(1);
  const q=U.get('room'),rm=store.get('room');if(q||rm)tab='pick';tabs();
  if(q&&q.toUpperCase()!==rm){P={mode:'room',people:[],join:q.toUpperCase().slice(0,4),state:S0(),view:'name'};return names()}
  if(rm)for(let i=0;i<3;i++){try{const r=await rpc('mn_get',{p_code:rm,p_token:token()});if(!r.error){enter(r);const s=store.get('q');if(s?.code===r.code&&r.state.phase==='quiz'&&!me().data.done){me().data=s.data;P.step=s.step;P.k=s.k;P.st=s.st;quiz()}return}store.set('room',null);break}catch{app.innerHTML='<p class="load">Getting back into your room</p>'}}
