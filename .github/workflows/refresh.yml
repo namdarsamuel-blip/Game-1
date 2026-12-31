@@ -1,0 +1,14 @@
+name: Refresh streaming info
+on:
+  schedule: [{cron: '20 9 * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd tools && python3 pull.py && python3 build.py
+      - run: |
+          git config user.name movie-stream && git config user.email bot@users.noreply.github.com
+          git add data && (git diff --cached --quiet || (git commit -m "Refresh streaming info" && git push))
