@@ -2,7 +2,7 @@
 @font-face{font-family:Body;src:url(body.woff2) format("woff2");font-weight:300 900;font-display:swap}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 :root{--bg:#0b0a0e;--card:#17151c;--card2:#25222d;--line:#393544;--tx:#fff;--mut:#cdc8d6;--red:#f0383f;--yel:#ffc93c;--grn:#35d07f;--mint:#8ff0ba;--nav:66px;--hd:54px}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
+html{background:var(--bg);overflow-x:clip;-webkit-text-size-adjust:100%}
 body{color:var(--tx);font:500 17px/1.35 Body,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom));overflow-x:hidden}
 button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -29,14 +29,14 @@ input[type=text],input[type=search]{width:100%;height:54px;border-radius:15px;bo
 .nb .vb{display:none}
 .rank{position:absolute;left:0;top:0;z-index:1;background:var(--yel);color:#201700;font-weight:850;font-size:15px;padding:4px 10px;border-radius:13px 0 13px 0}
 /* feed */
-.fy{overflow:hidden}.fy main{height:calc(100dvh - var(--hd) - var(--nav) - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-bottom:8px;display:flex;flex-direction:column}.fy{padding-bottom:0}
+.fy{overflow:hidden}.fy main{overflow-x:clip;max-width:none;height:calc(100dvh - var(--hd) - var(--nav) - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-bottom:8px;display:flex;flex-direction:column}.fy{padding-bottom:0}
 .amb{position:fixed;inset:-60px;z-index:-1;background-size:cover;background-position:center;filter:blur(46px) saturate(1.5) brightness(.5);opacity:.85}.amb::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0a0e66 0,#0b0a0e99 55%,#0b0a0ef2 86%)}
 .fy header{background:none}
 .ftop{display:flex;gap:9px;margin-bottom:10px;position:relative;z-index:2}.tune{flex:none;width:50px;height:50px;border-radius:14px;background:#ffffff14;display:grid;place-items:center}.tune:disabled{opacity:.35}.tune.on{background:var(--yel);color:#201700}
 .fc{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:480px;margin:auto}.ps{flex:1;min-height:0;position:relative}
 .cardp{position:absolute;inset:0;width:100%;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px #000b,0 0 0 1px #ffffff2b;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#121016;will-change:transform;text-align:left;display:block}.cardp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;-webkit-user-drag:none}
 .st{position:absolute;z-index:3;top:20px;padding:8px 15px;border-radius:12px;font:800 22px/1.1 Head;opacity:0;font-style:normal}.st.y{left:16px;background:var(--yel);color:#201700}.st.n{right:16px;background:var(--red)}
-.fi{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:74px 18px 16px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(#0b0a0e00,#0b0a0ecc 38px,#0b0a0e 66px)}.fi strong{font:800 31px/1.03 Head;letter-spacing:-1px;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.fi{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:74px 18px 16px;display:flex;flex-direction:column;gap:4px;background:linear-gradient(#0b0a0e00,#0b0a0ecc 38px,#0b0a0e 66px)}.fi strong{font:800 31px/1.03 Head;letter-spacing:-1px;text-wrap:balance;overflow-wrap:break-word}
 .mt{font-weight:700;color:#fff}.mt b{font-weight:700;margin-left:11px}.gn{color:var(--mut);font-weight:650}.wh{color:var(--mint);font-weight:700}.wh.off,.mv .w.off{color:var(--mut)}.yy{color:var(--yel);font-weight:700;line-height:1.2;text-wrap:balance}.yy:empty{display:none}.fi span{display:block}
 .vd{flex:none;position:relative;z-index:1}.vd p{font-size:14.5px;line-height:1.2;font-weight:700;color:#e5e0ec;margin:7px 2px 5px}.vd div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .vd button{height:54px;border-radius:15px;background:#ffffff1f;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:750;font-size:15.5px;line-height:1.05;border:1px solid #ffffff1a}.vd svg{flex:none;width:21px;height:21px}
