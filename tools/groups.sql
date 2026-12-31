@@ -12,12 +12,12 @@ revoke all on public.mg_groups,public.mg_people,public.mg_list,public.mg_past,pu
 
 create function public.mg_who(p_code text,p_token text) returns uuid language sql stable security definer set search_path to '' as $$ select id from public.mg_people where code=upper(p_code) and token=p_token and length(p_token)>=24 $$;
 
-create function public.mg_view(p_code text,p_me uuid) returns jsonb language sql stable security definer set search_path to '' as $$
- select jsonb_build_object('code',g.code,'name',g.name,'rev',g.rev,'game',g.game,'shown',g.shown,'me',p_me,
+create function public.mg_view(p_code text,p_me uuid) returns jsonb language sql volatile security definer set search_path to '' as $$
+ select jsonb_build_object('code',g.code,'name',g.name,'rev',g.rev,'game',g.game,'shown',g.shown,'me',p_me,'now',floor(extract(epoch from clock_timestamp())*1000),
   'people',(select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'name',p.name,'dv',p.dv) order by p.joined_at,p.id),'[]') from public.mg_people p where p.code=g.code),
   'list',(select coalesce(jsonb_agg(jsonb_build_array(l.movie,l.by_id,floor(extract(epoch from l.at)*1000)) order by l.at desc),'[]') from public.mg_list l where l.code=g.code),
   'past',(select coalesce(jsonb_agg(jsonb_build_array(x.movie,floor(extract(epoch from x.at)*1000)) order by x.at desc),'[]') from public.mg_past x where x.code=g.code),
-  'answers',(select coalesce(jsonb_agg(jsonb_build_array(a.round,a.person,a.data) order by a.round,a.at),'[]') from public.mg_answers a where a.code=g.code and a.game=g.game->>'id'))
+  'answers',(select coalesce(jsonb_agg(jsonb_build_array(a.round,a.person,a.data) order by a.round,a.at),'[]') from public.mg_answers a where a.code=g.code and a.game=g.game->>'id' and a.round>coalesce((g.game->>'round')::int,0)-60))
  from public.mg_groups g where g.code=p_code $$;
 
 create function public.mg_peek(p_code text) returns jsonb language sql stable security definer set search_path to '' as $$
@@ -26,7 +26,7 @@ create function public.mg_peek(p_code text) returns jsonb language sql stable se
 create function public.mg_mine(p_token text) returns jsonb language sql stable security definer set search_path to '' as $$
  select coalesce(jsonb_agg(jsonb_build_object('code',g.code,'name',g.name) order by g.active_at desc),'[]') from public.mg_people p join public.mg_groups g using(code) where p.token=p_token and length(p_token)>=24 $$;
 
-create function public.mg_get(p_code text,p_token text,p_rev int default 0) returns jsonb language plpgsql stable security definer set search_path to '' as $$
+create function public.mg_get(p_code text,p_token text,p_rev int default 0) returns jsonb language plpgsql volatile security definer set search_path to '' as $$
 declare m uuid:=public.mg_who(p_code,p_token); r int; begin
  if m is null then return jsonb_build_object('error','not_in'); end if;
  select rev into r from public.mg_groups where code=upper(p_code);
@@ -118,16 +118,17 @@ declare c text:=upper(p_code); m uuid:=public.mg_who(p_code,p_token); g jsonb; b
   update public.mg_groups set rev=rev+1,active_at=now() where code=c; end if;
  return public.mg_view(c,m); end $$;
 
--- move the game on. The first phone to ask wins, the rest just get the new state
+-- move the game on. The first phone to ask wins, the rest just get the new state. The clock is kept here so every phone counts down together
 create function public.mg_step(p_code text,p_token text,p_game text,p_n int,p_patch jsonb,p_all boolean,p_shown jsonb default null) returns jsonb language plpgsql security definer set search_path to '' as $$
-declare c text:=upper(p_code); m uuid:=public.mg_who(p_code,p_token); g jsonb; w int; begin
+declare c text:=upper(p_code); m uuid:=public.mg_who(p_code,p_token); g jsonb; w int; t bigint:=floor(extract(epoch from clock_timestamp())*1000); e bigint; begin
  if m is null then return jsonb_build_object('error','not_in'); end if;
  if jsonb_typeof(p_patch) is distinct from 'object' or pg_column_size(p_patch)>12000 or pg_column_size(p_shown)>60000 then return jsonb_build_object('error','bad'); end if;
  select game into g from public.mg_groups where code=c for update;
  if g->>'id'=p_game and (g->>'n')::int=p_n then
   if p_all then select count(*) into w from jsonb_array_elements_text(g->'players') x where not exists(select 1 from public.mg_answers a where a.code=c and a.game=p_game and a.round=(g->>'round')::int and a.person::text=x);
-   if w>0 or jsonb_array_length(g->'players')=0 then return public.mg_view(c,m); end if; end if;
-  update public.mg_groups set game=g||(p_patch-'players'-'id'-'n'-'by')||jsonb_build_object('n',p_n+1),shown=coalesce(p_shown,shown),rev=rev+1,active_at=now() where code=c; end if;
+   if (w>0 and t<coalesce((g->>'ends')::bigint,t+1)) or jsonb_array_length(g->'players')=0 then return public.mg_view(c,m); end if; end if;
+  e:=case when p_patch->>'step'='play' then t+1000*least(120,greatest(10,coalesce((g->>'secs')::int,30))) when p_patch->>'step'='match' then t+15000 when p_patch ? 'more' then greatest(t,coalesce((g->>'ends')::bigint,t))+30000 else (g->>'ends')::bigint end;
+  update public.mg_groups set game=g||(p_patch-'players'-'id'-'n'-'by'-'ends'-'more'-'secs')||jsonb_build_object('n',p_n+1,'ends',e),shown=coalesce(p_shown,shown),rev=rev+1,active_at=now() where code=c; end if;
  return public.mg_view(c,m); end $$;
 
 do $$ declare f text; begin
