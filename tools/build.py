@@ -21,7 +21,7 @@ for k in LK:
     t,y=e[0],e[1]; c=None
     if len(e)>2 and e[2] in im: c=im[e[2]]
     elif k=='lb':
-      q=norm(t); o=[(len(a),i) for a,i in titles if abs(yr(i)-y)<=1 and len(a)>1 and q.endswith(a)]; c=max(o)[1] if o else None
+      q=norm(t); o=[(len(a),i) for a,i in titles if abs(yr(i)-y)<=1 and len(a)>1 and q.endswith(a) and not(a=='life' and q.endswith('afterlife'))]; c=max(o)[1] if o else None
     else:
       o=[i for i in by.get(norm(t),[]) if not y or abs(yr(i)-y)<=1]; 
       if not o and y: o=[i for a,i in titles if abs(yr(i)-y)<=1 and (a.endswith(norm(t)) or norm(t).endswith(a)) and len(a)>4]
