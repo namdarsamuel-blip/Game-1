@@ -28,6 +28,29 @@ for k in LK:
       c=o[0] if o else None
     (r.append(c) if c is not None and c not in r else mm.append(t[-40:]))
   lists[k]=r;miss[k]=mm
+# upcoming and brand new movies ride along after the scored ones
+today=datetime.date.today();now=today.isoformat();old=(today-datetime.timedelta(60)).isoformat(); have={n['id'] for n in M}|{n['content']['externalIds']['imdbId'] for n in M if n['content']['externalIds']['imdbId']}
+UP=[];uk=set();TR=json.load(open(H+'/trailers.json'))['h']
+CN={'Paramount Plus':'Paramount+','Disney Plus':'Disney+','Amazon Prime Video':'Prime Video','Apple TV Plus':'Apple TV'}
+for n in sorted(json.load(open('/tmp/jwup.json')),key=lambda n:-(n['content']['scoring']['tmdbPopularity'] or 0)):
+  c=n['content'];pop=c['scoring']['tmdbPopularity'] or 0;g=[x['shortName'] for x in c['genres']]
+  if n['id'] in have or c['externalIds']['imdbId'] in have or n['id'] in uk or not c.get('posterUrl') or not c['shortDescription'] or not g or 'rly' in g or 'World Premiere' in c['title']: continue
+  R=[r for r in c['upcomingReleases'] or [] if r['label']=='DATE' and r['releaseDate']>now]
+  o=c['originalReleaseDate']; near=lambda x:o and abs((datetime.date.fromisoformat(x)-datetime.date.fromisoformat(o)).days)<=21
+  # trust the theaters first, then TMDB, then IMDb when it agrees with the world date
+  tier=lambda r:{'IMDb':2,'The Movie DB':1}.get((r['package'] or {}).get('clearName'),0)
+  th=[r['releaseDate'] for r in sorted((r for r in R if r['releaseType']=='THEATRICAL' and (tier(r)==0 or near(r['releaseDate']))),key=lambda r:(tier(r),r['releaseDate']))]; dg=sorted((r['releaseDate'],r['package']['clearName']) for r in R if r['releaseType']=='DIGITAL' and r['package'])
+  cin=any(x['monetizationType']=='CINEMA' for x in n['offers'])
+  if th: up=[th[0],'']
+  elif o and o<=now:
+    if o<old or not n['offers'] or pop<4 or set(g)&{'msc','doc'} and pop<12: continue
+    up=[dg[0][0],CN.get(dg[0][1],dg[0][1])] if dg and all(x['monetizationType'] in('CINEMA','BUY') for x in n['offers']) and not cin else [o,'']
+  elif dg and (not o or o[:7]>=dg[0][0][:7]): up=[dg[0][0],CN.get(dg[0][1],dg[0][1])]
+  else:
+    if pop<1.5: continue
+    up=[o[:7] if o else str(c['originalReleaseYear']),''] # no US date yet, so only the month
+  uk.add(n['id']);n['up']=up;UP.append(n)
+n0=len(M);M=M+UP
 P={};PL=[]
 def pid(n):
   if n not in P: P[n]=len(PL);PL.append(n)
@@ -35,20 +58,21 @@ def pid(n):
 GN={'drm':'Drama','trl':'Thriller','cmy':'Comedy','act':'Action','crm':'Crime','rma':'Romance','scf':'Sci-Fi','fnt':'Fantasy','hrr':'Horror','fml':'Family','hst':'History','ani':'Animation','war':'War','msc':'Music','spt':'Sports','doc':'Documentary','wsn':'Western'}; GK=list(GN)
 rows=[];det=collections.defaultdict(dict); prank={i:r for r,i in enumerate(sorted(range(len(M)),key=lambda i:-(M[i]['content']['scoring']['tmdbPopularity'] or 0)))}
 for i,n in enumerate(M):
-  c=n['content'];s=c['scoring'];mask=0;url={};rent=None;buy=None;ru=None
+  c=n['content'];s=c['scoring'];mask=0;url={};rent=None;buy=None;ru=None;tk=None
   for o in n['offers']:
     t=o['package']['technicalName'];m=o['monetizationType']
     if m in('FLATRATE','FREE','ADS') and t in TS:
       mask|=1<<TS[t]; url.setdefault(TS[t],o['standardWebURL'])
+    if m=='CINEMA' and (tk is None or o['package']['clearName']=='Fandango'): tk=[o['package']['clearName'],o['standardWebURL']]
     if m=='RENT' and o.get('retailPrice'):
       v=float(re.sub(r'[^\d.]','',o['retailPrice']) or 999)
       if rent is None or v<rent: rent=v;ru=[o['package']['clearName'],o['standardWebURL']]
   cast=[(x['name'],x['characterName']) for x in c['credits'] if x['role']=='ACTOR' and 'uncredited' not in (x['characterName'] or '')]; dr=[x['name'] for x in c['credits'] if x['role']=='DIRECTOR'][:2]
   po=c['posterUrl'].split('/')[2]; g=[GK.index(x['shortName']) for x in c['genres'] if x['shortName'] in GN]
   X_=RT.get(c['externalIds']['imdbId'],[None]*6)
-  rows.append([int(n['id'][2:]),c['title'],c['originalReleaseYear'],c['runtime'],c['ageCertification'] or '',g,s['imdbScore'],round((s['imdbVotes'] or 0)/1000),s['tomatoMeter'] if s['tomatoMeter'] is not None else X_[5],int(po),mask,rent,[pid(x) for x in dr],[pid(a) for a,_ in cast[:6]],prank[i],round((s.get('tmdbScore') or 0)*10) or None,X_[0],X_[2],X_[4],1 if s.get('certifiedFresh') else 0])
+  rows.append([int(n['id'][2:]),c['title'],c['originalReleaseYear'],c['runtime'] or 0,c['ageCertification'] or '',g,None if 'up' in n and (s['imdbVotes'] or 0)<200 else s['imdbScore'],round((s['imdbVotes'] or 0)/1000),s['tomatoMeter'] if s['tomatoMeter'] is not None else X_[5],int(po),mask,rent,[pid(x) for x in dr],[pid(a) for a,_ in cast[:6]],prank[i],round((s.get('tmdbScore') or 0)*10) or None,X_[0],X_[2],X_[4],1 if s.get('certifiedFresh') else 0]+([*n.get('up',['','']),1 if tk else 0] if tk or 'up' in n else []))
   b=c['backdrops'][0]['backdropUrl'].split('/')[2] if c['backdrops'] else None
-  k_=int(n['id'][2:]); det[k_%160][k_]=[c['shortDescription'],url,ru,cast[:10],c['externalIds']['imdbId'],b,c['fullPath'],[s['imdbVotes'],X_[1],X_[3]]]
+  k_=int(n['id'][2:]); det[k_%160][k_]=[c['shortDescription'],url,ru,cast[:10],c['externalIds']['imdbId'],b,c['fullPath'],[s['imdbVotes'],X_[1],X_[3]],TR.get(c['externalIds']['imdbId'] or n['id'],0),int(c['externalIds'].get('tmdbId') or 0),tk]
 # taste space: learned from MovieLens 32M ratings. Movies it doesn't know get a position predicted from their people, genres and era
 import numpy as np
 z=np.load(H+'/taste.npz'); T={k:i for i,k in enumerate(z['imdb'])}; ZX=z['X'].astype(np.float32)/127; D=ZX.shape[1]
@@ -76,9 +100,9 @@ W=fit(h); X[~has]=(Fm[~has]@W)
 os.makedirs(OUT,exist_ok=True); X.clip(-1,1).__mul__(127).round().astype(np.int8).tofile(OUT+'taste.bin')
 J=lambda o,f:json.dump(o,open(OUT+f,'w'),ensure_ascii=False,separators=(',',':'))
 CORE=5000; pcore=1+max(max(r[12]+r[13]+[0]) for r in rows[:CORE])
-J({'at':datetime.date.today().isoformat(),'total':len(rows),'dim':D,'services':[x[0] for x in SV],'genres':list(GN.values()),'people':PL[:pcore],'m':rows[:CORE],'lists':lists},'index.json')
-J({'people':PL[pcore:],'m':rows[CORE:]},'more.json')
+J({'at':datetime.date.today().isoformat(),'total':n0,'dim':D,'services':[x[0] for x in SV],'genres':list(GN.values()),'people':PL[:pcore],'m':rows[:CORE],'lists':lists},'index.json')
+J({'people':PL[pcore:],'m':rows[CORE:n0],'up':rows[n0:]},'more.json')
 for f in os.listdir(OUT):
   if re.match(r'd\d+\.json',f): os.remove(OUT+f)
 for k,v in det.items(): J(v,f'd{k}.json')
-print(len(rows),{k:(len(v),len(miss[k])) for k,v in lists.items()})
+print(n0,'upcoming',len(UP),'trailers',sum(1 for v in det.values() for x in v.values() if x[8]),{k:(len(v),len(miss[k])) for k,v in lists.items()})

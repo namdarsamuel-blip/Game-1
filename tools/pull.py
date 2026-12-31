@@ -20,8 +20,27 @@ def one(r):
     if not p['pageInfo']['hasNextPage'] or len(out)>=1900: break
     time.sleep(.2)
   print(r,len(out),p['totalCount'],flush=True);return out
+def soon():
+  # not out yet, or out in the last 60 days and too new for a score, with the US theater date when there is one
+  import q,datetime
+  q.Q=q.Q.replace('originalReleaseYear ','originalReleaseYear originalReleaseDate upcomingReleases{releaseDate label releaseType package{clearName}} ')
+  U=[];y=datetime.date.today().year
+  for f in ({'min':y,'max':y},{'min':y+1}):
+    a=None;n=0
+    while n<1900:
+      d=None
+      for t in range(5):
+        try: d=q.ask(60,a,releaseYear=f)
+        except Exception as e: d={'e':str(e)}
+        if d.get('data'): break
+        time.sleep(2+3*t)
+      if not d.get('data'): print('soon',str(d)[:200]); break
+      p=d['data']['popularTitles'];U+=[e['node'] for e in p['edges']];n+=len(p['edges']);a=p['pageInfo']['endCursor']
+      if not p['pageInfo']['hasNextPage']: break
+      time.sleep(.2)
+  return U
 if __name__=='__main__':
   A={}
   with ThreadPoolExecutor(3) as x:
     for o in x.map(one,R): A.update(o)
-  json.dump(A,open('/tmp/jw.json','w')); print('done',len(A))
+  json.dump(A,open('/tmp/jw.json','w')); print('done',len(A)); U=soon(); json.dump(U,open('/tmp/jwup.json','w')); print('soon',len(U))
