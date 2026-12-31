@@ -8,12 +8,13 @@ def one(r):
   a,b,s,v=r;out={};after=None
   while True:
     d=None
-    for t in range(5):
+    for t in range(9):
       try: d=ask(60,after,releaseYear={'min':a,'max':b},imdbScore={'min':s},imdbVotes={'min':v})
       except Exception as e: d={'e':str(e)}
       if d.get('data'): break
-      time.sleep(2+3*t)
-    if not d.get('data'): print(r,str(d)[:200],flush=True); break
+      time.sleep(3+7*t)
+    # a missing slice would drop movies from the site, so stop and keep yesterday's data instead
+    if not d.get('data'): raise SystemExit(f'{r} {str(d)[:300]}')
     p=d['data']['popularTitles']
     for e in p['edges']: out[e['node']['id']]=e['node']
     after=p['pageInfo']['endCursor']
@@ -41,6 +42,6 @@ def soon():
   return U
 if __name__=='__main__':
   A={}
-  with ThreadPoolExecutor(3) as x:
+  with ThreadPoolExecutor(2) as x:
     for o in x.map(one,R): A.update(o)
   json.dump(A,open('/tmp/jw.json','w')); print('done',len(A)); U=soon(); json.dump(U,open('/tmp/jwup.json','w')); print('soon',len(U))
