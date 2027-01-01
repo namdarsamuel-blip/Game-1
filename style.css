@@ -156,3 +156,11 @@ input[type=text],input[type=search]{width:100%;height:54px;border-radius:15px;bo
 .vd .sn_ button svg{width:20px;height:20px}@media(max-height:690px){.ci .mt{font-size:15px}.cs div{padding:2px}}
 @media(max-width:380px){.vd .sn_ button{font-size:13.5px;gap:4px}.vd .sn_ button svg{width:18px;height:18px}}
 .ps:has(.coach)+.vd{opacity:.35;pointer-events:none}
+
+/* my list and history */
+.tune.hbtn{width:auto;padding:0 16px;font-weight:750;font-size:16px}.wfs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.wfs .chip{width:auto;min-height:42px;padding:6px 13px;font-size:15.5px;flex:1 1 auto}
+.wrs{display:grid;gap:10px;margin-top:12px}.wr{display:flex;gap:12px;background:var(--card);border-radius:18px;padding:9px;position:relative;min-height:137px}.wp{flex:none;width:84px}.wp img{width:84px;height:119px;object-fit:cover;border-radius:11px;display:block}.wi{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px}.wt_{font:800 20px/1.1 Head;letter-spacing:-.3px;text-align:left;padding-right:32px;text-wrap:balance;overflow-wrap:anywhere}.mt_{font-size:15.5px;font-weight:650;color:var(--mut)}.mt_ b{margin-left:7px;color:inherit}.mt_ .im{color:var(--yel)}
+.wa{display:flex;gap:7px;margin-top:5px;max-width:100%;flex-wrap:wrap}.wa .lk{justify-content:flex-start}.wa .mr{display:none}.wa .sb{min-height:40px;padding:4px 12px;white-space:nowrap}.rd_{background:var(--red)}
+.hd{font:800 17px Head;margin:18px 0 6px;color:var(--mut)}.hr{display:flex;align-items:center;gap:4px;border-bottom:1px solid #ffffff14}.ho{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 0}.ho img{width:42px;height:60px;object-fit:cover;border-radius:7px;flex:none}.ho b{display:block;font-weight:750;font-size:17px;line-height:1.2;text-wrap:balance}.hv{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:15px;margin-top:4px;color:var(--grn)}.hv.c1,.hv.c6{color:#ff8a8d}.hx{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffffff12}
+@media(min-width:900px){.wrs{grid-template-columns:1fr 1fr}}
+.hd{text-align:left}
