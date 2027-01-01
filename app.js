@@ -170,7 +170,7 @@ const A={tab(v){closeAll();if(v==='foryou'&&(tab==='foryou'||V.sub==='win')){V.s
  async copy(){try{await navigator.clipboard.writeText(link());toast('Link copied')}catch{prompt('Copy this link',link())}}};
 const makeShortFor=s=>{const o=P.state;P.state=s;makeShort();s.short=P.state.short;P.state=o};
 let sv_=0;const save_=()=>{if(P.mode!=='room')keep();else{store.set('q',{code:P.code,data:me().data,step:P.step,k:P.k,st:P.st});}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]&&!b.disabled)A[b.dataset.a](b.dataset.v,b);else if(e.target.id==='sheet')A.close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),l=e.target.closest('a[href]');if(l&&b&&b!==l&&b.contains(l))return;if(b&&A[b.dataset.a]&&!b.disabled)A[b.dataset.a](b.dataset.v,b);else if(e.target.id==='sheet')A.close()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(TV)A.tvx();else if(!$('#sheet').hidden)A.close()});
 let qt;document.addEventListener('input',e=>{if(e.target.id==='q'){F.q=e.target.value;if(F.q)F.p=null;clearTimeout(qt);qt=setTimeout(results,90)}});
 const E_={no_room:'No room with that code',full:'That room is full',busy:'Busy, try again',bad:'Type your name first'};
