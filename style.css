@@ -134,7 +134,8 @@ input[type=text],input[type=search]{width:100%;height:54px;border-radius:15px;bo
 .fy .ftop{margin-bottom:9px}.fy .ftop .seg{margin-bottom:0}.fy .fc{margin:0 auto}
 
 /* the new card */
-@media(max-width:899px){header{height:calc(env(safe-area-inset-top) + 4px)}header>*:not(nav){display:none!important}main{padding-top:6px}.fy header{background:var(--bg)}.fy main{height:calc(100dvh - var(--nav) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 4px)}}
+/* phone: a solid, fixed cap behind the clock (same as Juice Maxing). Keep it opaque, fixed and taller than a sliver, or iOS fades the top of the page */
+@media(max-width:899px){body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 12px);background:var(--bg);z-index:6;pointer-events:none}header{height:calc(env(safe-area-inset-top) + 12px)}header>*:not(nav){display:none!important}main{padding-top:0}.fy header{background:var(--bg)}.fy main{height:calc(100dvh - var(--nav) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 12px)}}
 .amb{opacity:.55}.cardp{border-radius:26px;background:#121017;text-align:left;box-shadow:0 14px 40px #000c,inset 0 0 0 1px #ffffff14}.cardp[data-v]{box-shadow:0 14px 40px #000c,0 0 0 calc(4px*var(--k)) var(--red)}.cardp[data-v="4"],.cardp[data-v="3"]{box-shadow:0 14px 40px #000c,0 0 0 calc(4px*var(--k)) var(--grn)}
 .cardp.nx{transform:scale(calc(.93 + .07*var(--k,0)));filter:brightness(calc(.45 + .55*var(--k,0)));pointer-events:none;transition:transform .2s,filter .2s;will-change:auto}
 .cardp .pw{aspect-ratio:16/9.4;max-height:36dvh}.vf{position:absolute;inset:0;overflow:hidden;background:#000}.vf iframe{position:absolute;left:50%;top:50%;width:132%;height:auto;aspect-ratio:16/9;min-height:132%;translate:-50% -50%;inset:auto;left:50%;top:50%;border:0;pointer-events:none}
@@ -170,7 +171,7 @@ input[type=text],input[type=search]{width:100%;height:54px;border-radius:15px;bo
 
 /* the card, simplified: trailer, poster beside the title, one line of scores, the story */
 .fc{gap:0}.ftop{gap:8px;margin-bottom:10px}.ftop .seg{padding:3px;border-radius:15px;margin:0}.ftop .seg button{min-height:40px;height:40px;border-radius:12px}.ftop .tune{width:46px;height:46px}.ftop .tune.hbtn{width:auto}
-.amb{-webkit-mask-image:linear-gradient(transparent calc(env(safe-area-inset-top) + 4px),#000 calc(env(safe-area-inset-top) + 130px));mask-image:linear-gradient(transparent calc(env(safe-area-inset-top) + 4px),#000 calc(env(safe-area-inset-top) + 130px));opacity:.4}
+.amb{-webkit-mask-image:linear-gradient(transparent calc(env(safe-area-inset-top) + 12px),#000 calc(env(safe-area-inset-top) + 130px));mask-image:linear-gradient(transparent calc(env(safe-area-inset-top) + 12px),#000 calc(env(safe-area-inset-top) + 130px));opacity:.4}
 .cardp{border-radius:28px}.cardp .pw{aspect-ratio:16/11;max-height:40dvh}.vf iframe{width:150%;min-height:0}.fd{height:58%}
 .cardp .cv .bump{position:absolute;left:50%;top:50%;width:64px;height:64px;translate:-50% -50%;border-radius:17px;opacity:0;transition:opacity .35s;box-shadow:0 6px 24px #000a}.cardp .cv.peek .bump{opacity:1}
 .ci{margin-top:-96px;padding:0 18px 18px;gap:14px}.hd_{display:flex;align-items:flex-end;gap:15px}.hd_>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-bottom:2px}.po_{flex:none;width:112px;height:160px;object-fit:cover;border-radius:13px;box-shadow:0 10px 28px #000c,0 0 0 1px #ffffff2e}
