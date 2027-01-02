@@ -164,3 +164,7 @@ input[type=text],input[type=search]{width:100%;height:54px;border-radius:15px;bo
 .hd{font:800 17px Head;margin:18px 0 6px;color:var(--mut)}.hr{display:flex;align-items:center;gap:4px;border-bottom:1px solid #ffffff14}.ho{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 0}.ho img{width:42px;height:60px;object-fit:cover;border-radius:7px;flex:none}.ho b{display:block;font-weight:750;font-size:17px;line-height:1.2;text-wrap:balance}.hv{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:15px;margin-top:4px;color:var(--grn)}.hv.c1,.hv.c6{color:#ff8a8d}.hx{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffffff12}
 @media(min-width:900px){.wrs{grid-template-columns:1fr 1fr}}
 .hd{text-align:left}
+
+/* poster first, then the trailer. peek: the video is on, with the poster over YouTube's pause icon until that fades */
+.vf iframe{z-index:0}.vf iframe.act{z-index:1}.cv .cb{transition:opacity .35s}.cardp .cv .cp_{left:50%;translate:-50% 0;transition:opacity .35s}.cv{transition-duration:.35s}.cv.peek{background:none}.cv.peek .cb{opacity:0}
+.vf{isolation:isolate}
