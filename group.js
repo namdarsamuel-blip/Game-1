@@ -18,7 +18,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gc&&G&&ta
 /* ---------- adding to both lists ---------- */
 const gadd=async(id,on)=>{if(!gc)return;const a=new Set(GL[gc]||[]);on?a.add(id):a.delete(id);GL[gc]=[...a];store.set('gl',GL);try{await grpc('add',{p_movie:id,p_on:on})}catch(e){gerr(e)}};
 const gwatched=(id,on)=>gc&&grpc('watched',{p_movie:id,p_on:on}).catch(gerr);
-function added(id,quiet){if(gc&&!gids().has(id))toast('Added to your list',`<button data-a="gboth" data-v="${id}">Add to ${esc(gname_(gc))} too</button>`);else if(!quiet)toast('Added to your list')}
+function added(id,quiet){if(gc&&!gids().has(id))toast('Added to Want to watch',`<button data-a="gboth" data-v="${id}">Add to ${esc(gname_(gc))} too</button>`);else if(!quiet)toast('Added to Want to watch')}
 const gchips=m=>gc?`<button class="btn sm gch ${gids().has(m.id)?'yel':''}" data-a="gtog" data-v="${m.id}">${gids().has(m.id)?'On the '+esc(gname_(gc))+' list':'Add to the '+esc(gname_(gc))+' list'}</button>`:'';
 /* ---------- screens ---------- */
 function group(){glast='';gpaint();if(!gc)gmine();else if(!G||G.code!==gc)gload();else gpush()}
