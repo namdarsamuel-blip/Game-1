@@ -129,7 +129,7 @@ function results(){found=filter();shown=0;const q=plain(F.q).trim(),ps=$('#ps');
 function more(){const g=$('#gr');if(!g||shown>=found.length)return;const n=shown?45:30;g.insertAdjacentHTML('beforeend',found.slice(shown,shown+n).map((m,i)=>card(m,F.list&&DB.lists[F.list]&&F.sort==='pop'&&!nf()&&!F.q&&F.list==='imdb'?shown+i+1:0)).join(''));shown+=n}
 function listsV(){app.innerHTML=`${bseg('lists')}<div class="lists">${LISTS.map(([k,t,d])=>{const L=listOf(k);return L.length?`<button class="li" data-a="list" data-v="${k}"><span class="fan">${L.slice(0,3).map(m=>`<img src="${poster(m,166)}" alt="" loading="lazy">`).join('')}</span><span style="color:inherit"><b>${t}</b><span>${d}. ${L.length} movies.</span></span></button>`:''}).join('')}</div>${foot()}`}
 /* ---------- details ---------- */
-const DC={};const det=m=>{const k=m.id%160;return(DC[k]??=fetch(`data/d${k}.json?${DB.at}b`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete DC[k];throw e})).then(d=>{if(!d[m.id])throw 0;return d[m.id]})};
+const DC={};const det=m=>{const k=m.id%160;return(DC[k]??=fetch(`data/d${k}.json?${DB.at}c`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete DC[k];throw e})).then(d=>{if(!d[m.id])throw 0;return d[m.id]})};
 const safe=u=>/^https:\/\//.test(u||'')?esc(u):'#';
 /* on a phone the link opens in the same tab, so the Netflix or Paramount+ app can take over */
 const TG=matchMedia('(pointer:coarse)').matches?'rel="noopener"':'target="_blank" rel="noopener"';
