@@ -220,3 +220,6 @@ input[type=text],input[type=search]{width:100%;height:54px;border-radius:15px;bo
 .cast button{flex:none;width:68px;text-align:center;touch-action:pan-x}.cast .np{cursor:default}.cast i{position:relative;display:grid;place-items:center;width:50px;height:50px;margin:0 auto 4px;border-radius:50%;overflow:hidden;background:#2f2b39;color:#cdc8d6;font:800 17px Head;font-style:normal}.cast img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.cast b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:12.5px;line-height:1.1;min-height:28px;color:#fff}
 .cast.lc{touch-action:auto;gap:10px;margin-bottom:6px}.lc button{width:86px;touch-action:auto}.lc i{width:76px;height:76px;font-size:22px}.lc b{font-size:14px;min-height:0}.lc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.15;color:var(--mut);margin-top:2px}
 .ci{gap:11px}@media(min-width:700px){.cardp.lg_ .pw{height:calc(var(--ph)*.62)}}
+.on_{color:var(--mint);font-weight:750;font-size:16px;line-height:1.15}.on_ span{color:var(--mut)}.lg_ .on_{grid-area:3/2}
+.cardp .cast{margin-top:auto}.cardp .ci{padding-bottom:12px}
+.cardp .cq{margin-bottom:10px}.vt .cq{margin-bottom:0}
